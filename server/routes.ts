@@ -3,10 +3,21 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertContactSubmissionSchema } from "@shared/schema";
 import OpenAI from "openai";
+import nodemailer from "nodemailer";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+
+const mailTransporter = nodemailer.createTransport({
+  host: "smtp.ionos.de",
+  port: 587,
+  secure: false,
+  auth: {
+    user: "info@soulite-consulting.de",
+    pass: process.env.EMAIL_PASSWORD,
+  },
 });
 
 function isAdmin(req: Request, res: Response, next: NextFunction) {
@@ -168,7 +179,32 @@ Bitte gib:
       if (!parsed.success) {
         return res.status(400).json({ error: "Ungültige Daten", details: parsed.error.issues });
       }
-      await storage.createContactSubmission(parsed.data);
+      const data = parsed.data;
+      await storage.createContactSubmission(data);
+
+      try {
+        await mailTransporter.sendMail({
+          from: `"Soulite Website" <info@soulite-consulting.de>`,
+          to: "info@soulite-consulting.de",
+          replyTo: data.email,
+          subject: `Neue Kontaktanfrage von ${data.name}`,
+          html: `
+            <h2>Neue Kontaktanfrage über die Website</h2>
+            <table style="border-collapse:collapse;width:100%;max-width:600px;">
+              <tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Name</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.name}</td></tr>
+              <tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">E-Mail</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.email}</td></tr>
+              ${data.company ? `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Firma</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.company}</td></tr>` : ""}
+              ${data.website ? `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Website</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.website}</td></tr>` : ""}
+              ${data.phone ? `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Telefon</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.phone}</td></tr>` : ""}
+              ${data.usage ? `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Nutzung</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.usage}</td></tr>` : ""}
+              ${data.message ? `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Nachricht</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.message}</td></tr>` : ""}
+            </table>
+          `,
+        });
+      } catch (mailError) {
+        console.error("Email notification failed:", mailError);
+      }
+
       res.json({ ok: true });
     } catch (error) {
       console.error("Contact submission error:", error);
