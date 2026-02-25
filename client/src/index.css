@@ -175,6 +175,130 @@
   }
 }
 
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(1deg); }
+  66% { transform: translateY(-4px) rotate(-1deg); }
+}
+
+@keyframes float-reverse {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(10px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px hsl(217 91% 40% / 0.15); }
+  50% { box-shadow: 0 0 40px hsl(217 91% 40% / 0.25), 0 0 80px hsl(217 91% 40% / 0.08); }
+}
+
+@keyframes rotate-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 6s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+.animate-rotate-slow {
+  animation: rotate-slow 20s linear infinite;
+}
+
+.glass-card {
+  background: hsl(var(--card) / 0.7);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid hsl(var(--card-border) / 0.6);
+}
+
+.card-3d {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.card-3d-inner {
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-style: preserve-3d;
+}
+
+.card-3d-inner:hover {
+  transform: translateY(-8px) rotateX(2deg) rotateY(-1deg);
+}
+
+.depth-shadow {
+  box-shadow:
+    0 1px 2px hsl(217 91% 20% / 0.04),
+    0 4px 8px hsl(217 91% 20% / 0.06),
+    0 12px 24px hsl(217 91% 20% / 0.08);
+}
+
+.depth-shadow-lg {
+  box-shadow:
+    0 2px 4px hsl(217 91% 20% / 0.04),
+    0 8px 16px hsl(217 91% 20% / 0.08),
+    0 24px 48px hsl(217 91% 20% / 0.12);
+}
+
+.depth-shadow-hover:hover {
+  box-shadow:
+    0 2px 4px hsl(217 91% 20% / 0.06),
+    0 12px 24px hsl(217 91% 20% / 0.10),
+    0 32px 64px hsl(217 91% 20% / 0.14);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, hsl(217 91% 40%), hsl(217 91% 60%), hsl(200 80% 50%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .depth-shadow {
+  box-shadow:
+    0 1px 2px hsl(0 0% 0% / 0.15),
+    0 4px 8px hsl(0 0% 0% / 0.2),
+    0 12px 24px hsl(0 0% 0% / 0.25);
+}
+
+.dark .depth-shadow-lg {
+  box-shadow:
+    0 2px 4px hsl(0 0% 0% / 0.2),
+    0 8px 16px hsl(0 0% 0% / 0.25),
+    0 24px 48px hsl(0 0% 0% / 0.3);
+}
+
+.dark .glass-card {
+  background: hsl(var(--card) / 0.5);
+  border: 1px solid hsl(var(--card-border) / 0.4);
+}
+
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

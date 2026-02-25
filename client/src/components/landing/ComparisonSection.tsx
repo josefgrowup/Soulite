@@ -13,14 +13,17 @@ const rows = [
 
 export default function ComparisonSection() {
   return (
-    <section className="py-20 md:py-28" data-section="vergleich" data-testid="section-vergleich">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6">
+    <section className="py-20 md:py-28 relative overflow-hidden" data-section="vergleich" data-testid="section-vergleich">
+      <div className="absolute top-1/2 left-0 w-64 h-64 bg-destructive/5 rounded-full blur-[100px] -translate-y-1/2" />
+      <div className="absolute top-1/2 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[100px] -translate-y-1/2" />
+
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 relative z-10">
         <motion.div
           className="text-center max-w-2xl mx-auto mb-14"
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Was uns unterscheidet</h2>
           <p className="text-muted-foreground text-lg">
@@ -29,11 +32,12 @@ export default function ComparisonSection() {
         </motion.div>
 
         <motion.div
-          className="rounded-2xl border border-card-border bg-card overflow-hidden shadow-sm"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-card-border bg-card overflow-hidden depth-shadow-lg"
+          initial={{ opacity: 0, y: 40, rotateX: 6 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          style={{ perspective: "1000px" }}
         >
           <div className="grid grid-cols-2 gap-0">
             <div className="p-4 md:p-5 border-b border-card-border bg-destructive/5">
@@ -54,13 +58,13 @@ export default function ComparisonSection() {
               transition={{ delay: i * 0.06, duration: 0.4 }}
             >
               <div className="p-4 md:p-5 flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-destructive/10 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center shrink-0 mt-0.5">
                   <X className="h-3 w-3 text-destructive" />
                 </div>
                 <p className="text-sm text-muted-foreground">{row.bad}</p>
               </div>
               <div className="p-4 md:p-5 flex items-start gap-3 border-l border-card-border">
-                <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="h-3 w-3 text-primary" />
                 </div>
                 <p className="text-sm text-foreground">{row.good}</p>

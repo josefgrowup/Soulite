@@ -13,14 +13,16 @@ const results = [
 
 export default function ResultsSection() {
   return (
-    <section className="py-20 md:py-28" id="ergebnisse" data-section="ergebnisse" data-testid="section-ergebnisse">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6">
+    <section className="py-20 md:py-28 relative overflow-hidden" id="ergebnisse" data-section="ergebnisse" data-testid="section-ergebnisse">
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-primary/4 rounded-full blur-[120px]" />
+
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 relative z-10">
         <motion.div
           className="text-center max-w-2xl mx-auto mb-14"
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Echte Ergebnisse</h2>
           <p className="text-muted-foreground text-lg">
@@ -28,28 +30,29 @@ export default function ResultsSection() {
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 gap-5">
+        <div className="grid sm:grid-cols-2 gap-6">
           {results.map((r, i) => (
             <motion.div
               key={i}
-              className="group rounded-2xl border border-card-border bg-card overflow-hidden hover:shadow-xl transition-all duration-300"
-              initial={{ opacity: 0, y: 30, scale: 0.97 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              className="card-3d"
+              initial={{ opacity: 0, y: 50, rotateX: 12, scale: 0.95 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-              whileHover={{ y: -4 }}
+              transition={{ delay: i * 0.12, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="p-3 overflow-hidden">
-                <img
-                  src={r.img}
-                  alt={r.label}
-                  className="w-full h-auto rounded-xl group-hover:scale-[1.02] transition-transform duration-500"
-                  loading="lazy"
-                />
-              </div>
-              <div className="px-5 pb-5 pt-2">
-                <p className="font-semibold text-lg">{r.label}</p>
-                <p className="text-sm text-muted-foreground">{r.desc}</p>
+              <div className="card-3d-inner group rounded-2xl border border-card-border bg-card overflow-hidden depth-shadow-lg depth-shadow-hover transition-all duration-400">
+                <div className="p-3 overflow-hidden">
+                  <img
+                    src={r.img}
+                    alt={r.label}
+                    className="w-full h-auto rounded-xl group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="px-5 pb-5 pt-2">
+                  <p className="font-semibold text-lg">{r.label}</p>
+                  <p className="text-sm text-muted-foreground">{r.desc}</p>
+                </div>
               </div>
             </motion.div>
           ))}
@@ -60,7 +63,7 @@ export default function ResultsSection() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.6 }}
         >
           Disclaimer: Diese Ergebnisse sind keine Garantie für zukünftige Performance. Jedes Business ist individuell.
         </motion.p>
