@@ -43,9 +43,10 @@ export default function FAQSection() {
       <div className="max-w-[800px] mx-auto px-4 md:px-6">
         <motion.div
           className="text-center max-w-2xl mx-auto mb-14"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Häufig gestellte Fragen</h2>
           <p className="text-muted-foreground text-lg">
@@ -57,22 +58,30 @@ export default function FAQSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
         >
           <Accordion type="single" collapsible className="space-y-3">
             {faqs.map((faq, i) => (
-              <AccordionItem
+              <motion.div
                 key={i}
-                value={`faq-${i}`}
-                className="border border-card-border rounded-xl px-5 bg-card"
-                data-testid={`faq-item-${i}`}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.06 }}
               >
-                <AccordionTrigger className="text-left text-sm font-medium py-4">
-                  {faq.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm text-muted-foreground pb-4 leading-relaxed">
-                  {faq.a}
-                </AccordionContent>
-              </AccordionItem>
+                <AccordionItem
+                  value={`faq-${i}`}
+                  className="border border-card-border rounded-2xl px-5 bg-card hover:shadow-sm transition-shadow duration-300"
+                  data-testid={`faq-item-${i}`}
+                >
+                  <AccordionTrigger className="text-left text-sm font-medium py-5">
+                    {faq.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm text-muted-foreground pb-5 leading-relaxed">
+                    {faq.a}
+                  </AccordionContent>
+                </AccordionItem>
+              </motion.div>
             ))}
           </Accordion>
         </motion.div>

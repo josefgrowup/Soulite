@@ -17,9 +17,10 @@ export default function ResultsSection() {
       <div className="max-w-[1200px] mx-auto px-4 md:px-6">
         <motion.div
           className="text-center max-w-2xl mx-auto mb-14"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Echte Ergebnisse</h2>
           <p className="text-muted-foreground text-lg">
@@ -31,17 +32,18 @@ export default function ResultsSection() {
           {results.map((r, i) => (
             <motion.div
               key={i}
-              className="rounded-xl border border-card-border bg-card hover-elevate"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              className="group rounded-2xl border border-card-border bg-card overflow-hidden hover:shadow-xl transition-all duration-300"
+              initial={{ opacity: 0, y: 30, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
+              transition={{ delay: i * 0.1, duration: 0.5 }}
+              whileHover={{ y: -4 }}
             >
-              <div className="p-2">
+              <div className="p-3 overflow-hidden">
                 <img
                   src={r.img}
                   alt={r.label}
-                  className="w-full h-auto rounded-lg"
+                  className="w-full h-auto rounded-xl group-hover:scale-[1.02] transition-transform duration-500"
                   loading="lazy"
                 />
               </div>
@@ -53,9 +55,15 @@ export default function ResultsSection() {
           ))}
         </div>
 
-        <p className="text-xs text-muted-foreground text-center mt-8 max-w-lg mx-auto">
+        <motion.p
+          className="text-xs text-muted-foreground text-center mt-8 max-w-lg mx-auto"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5 }}
+        >
           Disclaimer: Diese Ergebnisse sind keine Garantie für zukünftige Performance. Jedes Business ist individuell.
-        </p>
+        </motion.p>
       </div>
     </section>
   );
