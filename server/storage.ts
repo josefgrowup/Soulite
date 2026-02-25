@@ -1,11 +1,12 @@
 import {
-  analyticsEvents, cookieConsents, contactSubmissions,
+  analyticsEvents, cookieConsents, contactSubmissions, todos,
   type InsertAnalyticsEvent, type AnalyticsEvent,
   type InsertCookieConsent, type CookieConsent,
   type InsertContactSubmission, type ContactSubmission,
+  type InsertTodo, type Todo,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql, gte, and, count } from "drizzle-orm";
+import { eq, desc, sql, gte, and, count, asc } from "drizzle-orm";
 
 export interface IStorage {
   trackEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
@@ -13,9 +14,14 @@ export interface IStorage {
   saveConsent(consent: InsertCookieConsent): Promise<CookieConsent>;
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
   getContactSubmissions(): Promise<ContactSubmission[]>;
+  updateContactStatus(id: number, status: string): Promise<ContactSubmission>;
   getBasicStats(): Promise<any>;
   getAdvancedStats(): Promise<any>;
   getAllAnalyticsData(): Promise<any>;
+  getTodos(): Promise<Todo[]>;
+  createTodo(todo: InsertTodo): Promise<Todo>;
+  updateTodo(id: number, data: Partial<InsertTodo>): Promise<Todo>;
+  deleteTodo(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -186,6 +192,35 @@ export class DatabaseStorage implements IStorage {
     const basic = await this.getBasicStats();
     const advanced = await this.getAdvancedStats();
     return { basic, advanced };
+  }
+
+  async updateContactStatus(id: number, status: string): Promise<ContactSubmission> {
+    const [result] = await db.update(contactSubmissions)
+      .set({ status })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return result;
+  }
+
+  async getTodos(): Promise<Todo[]> {
+    return db.select().from(todos).orderBy(asc(todos.sortOrder), desc(todos.createdAt));
+  }
+
+  async createTodo(todo: InsertTodo): Promise<Todo> {
+    const [result] = await db.insert(todos).values(todo).returning();
+    return result;
+  }
+
+  async updateTodo(id: number, data: Partial<InsertTodo>): Promise<Todo> {
+    const [result] = await db.update(todos)
+      .set(data)
+      .where(eq(todos.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteTodo(id: number): Promise<void> {
+    await db.delete(todos).where(eq(todos.id, id));
   }
 }
 

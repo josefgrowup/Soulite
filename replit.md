@@ -11,7 +11,7 @@ Performance-Marketing Agentur-Website (One-Pager) mit Admin-Dashboard und Analyt
 
 ## Pages
 - `/` – Landing Page (One-Pager with 12 sections)
-- `/admin` – Protected Admin Dashboard (Analytics + Contact submissions)
+- `/admin` – Protected Admin Dashboard (Lead Kanban, To-dos, Analytics)
 - `/impressum` – Legal page
 - `/datenschutz` – Privacy policy
 
@@ -19,15 +19,16 @@ Performance-Marketing Agentur-Website (One-Pager) mit Admin-Dashboard und Analyt
 - **Landing Page**: Hero, Social Proof, Problems, Trust Stats, Comparison Table, System, Services, 12 Hebels Grid, Results (Shopify Charts), Offers (3 Cards), FAQ (Accordion), Contact Form, Footer
 - **Secret Admin Login**: Triple-click on Footer logo opens hidden login modal (custom username/password)
 - **Analytics Tool**: Full event tracking (page views, clicks, scroll depth, section views, form analytics, rage clicks, session data), DSGVO-compliant cookie consent
-- **Admin Dashboard**: Overview tab (KPIs, 30-day trend, top pages, device distribution), Advanced tab (scroll analysis, section dwell, funnel visualization, rage clicks, AI analysis with GPT-5.2)
-- **Contact Form**: Name, Email, Company, Website, Phone, Usage, Message, DSGVO checkbox + success animation
+- **Admin Dashboard**: Lead Kanban (6 columns: Neu, Kontaktiert, Nicht erreicht, Wiedervorlage, Abgelehnt, Erfolgreich – Drag & Drop), To-do-Liste (Prioritäten: Hoch/Normal/Niedrig), Analytics (KPIs, Trends, AI-Analyse mit GPT-5.2)
+- **Contact Form**: Name, Email, Company, Website, Phone, Usage, Message, DSGVO checkbox + success animation + E-Mail-Benachrichtigung via IONOS SMTP
+- **E-Mail**: Nodemailer mit IONOS SMTP (smtp.ionos.de:587, TLS) – info@soulite-consulting.de
 
 ## Database Tables
 - `sessions` – Express sessions (connect-pg-simple)
 - `analytics_events` – All tracked events
 - `cookie_consents` – DSGVO consent records
-- `contact_submissions` – Contact form entries
-- `conversations` / `messages` – Chat integration (unused but available)
+- `contact_submissions` – Contact form entries with lead status tracking
+- `todos` – Admin to-do list items with priority and completion
 
 ## Design System
 - Font: Inter (sans), Playfair Display (serif)
@@ -42,4 +43,5 @@ Performance-Marketing Agentur-Website (One-Pager) mit Admin-Dashboard und Analyt
 - `SESSION_SECRET` – Express session secret
 - `ADMIN_USERNAME` – Admin login username
 - `ADMIN_PASSWORD` – Admin login password
+- `EMAIL_PASSWORD` – IONOS email password for info@soulite-consulting.de
 - `AI_INTEGRATIONS_OPENAI_*` – OpenAI via Replit AI Integrations

@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertContactSubmissionSchema } from "@shared/schema";
+import { insertContactSubmissionSchema, insertTodoSchema, LEAD_STATUSES } from "@shared/schema";
 import OpenAI from "openai";
 import nodemailer from "nodemailer";
 
@@ -218,6 +218,63 @@ Bitte gib:
       res.json(contacts);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch contacts" });
+    }
+  });
+
+  app.patch("/api/admin/contacts/:id/status", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      if (!LEAD_STATUSES.includes(status)) {
+        return res.status(400).json({ error: "Ungültiger Status" });
+      }
+      const updated = await storage.updateContactStatus(id, status);
+      res.json(updated);
+    } catch (error) {
+      console.error("Update contact status error:", error);
+      res.status(500).json({ error: "Failed to update status" });
+    }
+  });
+
+  app.get("/api/admin/todos", isAdmin, async (_req, res) => {
+    try {
+      const items = await storage.getTodos();
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch todos" });
+    }
+  });
+
+  app.post("/api/admin/todos", isAdmin, async (req, res) => {
+    try {
+      const parsed = insertTodoSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Ungültige Daten", details: parsed.error.issues });
+      }
+      const todo = await storage.createTodo(parsed.data);
+      res.json(todo);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create todo" });
+    }
+  });
+
+  app.patch("/api/admin/todos/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updated = await storage.updateTodo(id, req.body);
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update todo" });
+    }
+  });
+
+  app.delete("/api/admin/todos/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteTodo(id);
+      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete todo" });
     }
   });
 
