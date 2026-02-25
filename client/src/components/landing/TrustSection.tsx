@@ -5,8 +5,8 @@ import { useEffect, useState, useRef } from "react";
 const stats = [
   { icon: Users, value: 15, suffix: "+", label: "Kunden vertrauen uns" },
   { icon: Handshake, value: 10, suffix: "+", label: "Aktive Top-Partner" },
-  { icon: Megaphone, value: 6, suffix: "M+€", label: "Werbebudget verwaltet" },
-  { icon: TrendingUp, value: 30, suffix: "M+€", label: "Umsatz generiert" },
+  { icon: Megaphone, value: 10, suffix: "M+€", label: "Ads verwaltet" },
+  { icon: TrendingUp, value: 50, suffix: "M+€", label: "Umsatz generiert" },
 ];
 
 function CountUp({ target, suffix }: { target: number; suffix: string }) {
