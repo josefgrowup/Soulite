@@ -1,0 +1,73 @@
+Analytics-Tool – Komplettübersicht
+1. Tracking-Bibliothek (Frontend)
+Datei: client/src/lib/analytics.ts
+
+Alles trackt nur mit ausdrücklicher Cookie-Einwilligung (DSGVO-konform). Ohne Analytics-Consent wird kein einziges Event gesendet.
+
+Erfasste Events:
+
+Event-Typ	Was wird gemessen
+page_view	Jeder Seitenaufruf (welche Seite, wann)
+click	Klicks auf Buttons/Links (welches Element, auf welcher Seite)
+scroll	Scroll-Tiefe in 6 Stufen: 10%, 25%, 50%, 75%, 90%, 100% — plus die Zeit bis zum Erreichen jeder Stufe
+section_view	Welche Sektionen der Landingpage werden gesehen (Hero, Angebot, FAQ, Kontakt etc.)
+section_dwell	Wie lange bleibt der Nutzer in jeder Sektion (Verweildauer in ms)
+video_view	Video gestartet
+video_progress	Video-Fortschritt in Stufen: 10%, 25%, 50%, 75%, 100%
+video_pause	Video pausiert (bei welchem Prozent)
+video_complete	Video komplett angeschaut
+form (form_view)	Formular wurde angezeigt
+form (form_start)	Nutzer hat erstes Feld angefasst
+form (field_focus)	Welches Feld wurde angeklickt
+form (field_abandon)	Feld wurde leer verlassen (Abbruch-Indikator)
+funnel	Funnel-Schritte: Seitenaufruf → Inhalt gelesen → Angebot gesehen → Formular gestartet → Konversion
+rage_click	3+ schnelle Klicks auf dasselbe Element (Frustrations-Indikator)
+session_end	Seite verlassen — mit Gesamtzeit auf der Seite, maximalem Scroll und ob es ein wiederkehrender Besucher ist
+Zusätzlich erfasst pro Event:
+
+Session-ID (anonymisiert, 30-Minuten-Timeout)
+Gerätetyp (Mobile/Tablet/Desktop)
+Browser (Chrome/Firefox/Safari/Edge)
+Viewport-Größe
+Referrer (woher der Besucher kam)
+Event-Batching: Events werden gesammelt und gebündelt gesendet (max. 5 Events oder alle 2 Sekunden). Beim Verlassen der Seite wird navigator.sendBeacon verwendet, damit das Event garantiert ankommt.
+
+2. Backend-Endpoints (Server)
+Datei: server/routes.ts
+
+Endpoint	Beschreibung
+POST /api/analytics/track	Nimmt einzelne Events entgegen und speichert sie in der Datenbank
+GET /api/analytics/stats	Basis-Statistiken: Heute/Woche/Monat Views + Besucher, Top-Seiten, Geräte-Verteilung, Interaktionen, 30-Tage-Trend
+GET /api/analytics/advanced	Erweiterte Statistiken: Scroll-Tiefe, Sektions-Verweildauer, Video-Analytics, Formular-Conversion, Funnel, Rage-Clicks, Session-Daten, Bounce-Rate
+POST /api/analytics/ai-analysis	KI-gestützte Analyse — lässt die gesammelten Daten von GPT-4o auswerten und gibt Handlungsempfehlungen
+3. Admin-Dashboard (Frontend)
+Datei: client/src/components/AnalyticsPanel.tsx
+
+Das Dashboard hat zwei Tabs:
+
+Tab "Übersicht":
+
+Kennzahlen-Cards: Views heute/Woche/Monat, Besucher heute/Woche/Monat
+30-Tage-Trend als Flächendiagramm (Recharts)
+Top-Seiten Ranking
+Geräte-Verteilung (Mobile/Tablet/Desktop)
+Interaktions-Zähler (Kontakt-Klicks, Video-Klicks)
+Tab "Erweitert":
+
+Scroll-Analyse: Wie viel Prozent der Seite wird gelesen, mit Durchschnittszeit
+Sektions-Analyse: Jede Sektion der Landingpage mit Views und durchschnittlicher Verweildauer
+Video-Analytics: Views, Abschlussrate, Fortschritts-Verteilung, Pausen
+Formular-Analytics: Views → Starts → Abschlüsse, Conversion-Rate, welche Felder abgebrochen werden
+Conversion-Funnel: Visuelle Darstellung Seitenaufruf → Inhalt → Angebot → Formular → Konversion
+Rage-Clicks: Frustrierte Nutzer erkennen
+Session-Daten: Ø Verweildauer, Ø Scroll-Tiefe, Bounce-Rate, wiederkehrende Besucher
+KI-Analyse Button: Lässt GPT-4o alle Daten auswerten und gibt konkrete Optimierungsvorschläge
+4. Meta Pixel Integration
+Facebook/Meta Pixel wird geladen wenn Marketing-Consent gegeben wird
+Trackt PageViews automatisch
+Wird vollständig entfernt wenn Consent zurückgezogen wird
+5. Cookie-Consent (DSGVO)
+Kein Tracking ohne explizite Einwilligung
+Separate Consent-Kategorien: Notwendig, Analytics, Marketing
+Consent wird in der Datenbank gespeichert (mit Version)
+Bei Widerruf: Session gelöscht, Event-Queue geleert, Meta Pixel entfernt
