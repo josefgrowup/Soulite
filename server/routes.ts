@@ -184,7 +184,7 @@ Bitte gib:
 
       try {
         await mailTransporter.sendMail({
-          from: `"Soulite Website" <info@soulite-consulting.de>`,
+          from: `"Soulite Consulting Solutions" <info@soulite-consulting.de>`,
           to: "info@soulite-consulting.de",
           replyTo: data.email,
           subject: `Neue Kontaktanfrage von ${data.name}`,
@@ -200,6 +200,104 @@ Bitte gib:
               ${data.message ? `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;">Nachricht</td><td style="padding:8px;border-bottom:1px solid #eee;">${data.message}</td></tr>` : ""}
             </table>
           `,
+        });
+
+        await mailTransporter.sendMail({
+          from: `"Soulite Consulting Solutions" <info@soulite-consulting.de>`,
+          to: data.email,
+          subject: "Vielen Dank für Ihre Anfrage – Soulite Consulting Solutions",
+          html: `<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Helvetica Neue',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f9;padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+          
+          <tr>
+            <td style="background:linear-gradient(135deg,#0c2d6b 0%,#1354c9 100%);padding:40px 40px 32px;text-align:center;">
+              <h1 style="color:#ffffff;font-size:24px;margin:0 0 8px;font-weight:700;letter-spacing:-0.3px;">Soulite Consulting Solutions</h1>
+              <p style="color:rgba(255,255,255,0.7);font-size:13px;margin:0;">Performance-Partnerschaft für E-Commerce Brands</p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:40px;">
+              <h2 style="color:#1a1a2e;font-size:20px;margin:0 0 16px;font-weight:600;">Hallo ${data.name},</h2>
+              
+              <p style="color:#4a4a68;font-size:15px;line-height:1.7;margin:0 0 20px;">
+                vielen Dank für Ihre Kontaktanfrage! Wir freuen uns sehr über Ihr Interesse an einer Zusammenarbeit mit Soulite Consulting Solutions.
+              </p>
+              
+              <p style="color:#4a4a68;font-size:15px;line-height:1.7;margin:0 0 24px;">
+                Ihre Nachricht ist bei uns eingegangen und wird von unserem Team geprüft. Wir melden uns innerhalb von <strong style="color:#1354c9;">24 Stunden</strong> persönlich bei Ihnen zurück.
+              </p>
+
+              <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8f9fc;border-radius:12px;border:1px solid #e8eaf0;margin-bottom:24px;">
+                <tr>
+                  <td style="padding:24px;">
+                    <p style="color:#8a8aa3;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;font-weight:600;">Ihre Angaben</p>
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding:6px 0;color:#8a8aa3;font-size:13px;width:100px;">Name</td>
+                        <td style="padding:6px 0;color:#1a1a2e;font-size:13px;font-weight:500;">${data.name}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding:6px 0;color:#8a8aa3;font-size:13px;">E-Mail</td>
+                        <td style="padding:6px 0;color:#1a1a2e;font-size:13px;font-weight:500;">${data.email}</td>
+                      </tr>
+                      ${data.company ? `<tr><td style="padding:6px 0;color:#8a8aa3;font-size:13px;">Firma</td><td style="padding:6px 0;color:#1a1a2e;font-size:13px;font-weight:500;">${data.company}</td></tr>` : ""}
+                      ${data.phone ? `<tr><td style="padding:6px 0;color:#8a8aa3;font-size:13px;">Telefon</td><td style="padding:6px 0;color:#1a1a2e;font-size:13px;font-weight:500;">${data.phone}</td></tr>` : ""}
+                      ${data.website ? `<tr><td style="padding:6px 0;color:#8a8aa3;font-size:13px;">Website</td><td style="padding:6px 0;color:#1a1a2e;font-size:13px;font-weight:500;">${data.website}</td></tr>` : ""}
+                    </table>
+                    ${data.message ? `
+                    <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e8eaf0;">
+                      <p style="color:#8a8aa3;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;font-weight:600;">Ihre Nachricht</p>
+                      <p style="color:#4a4a68;font-size:13px;line-height:1.6;margin:0;white-space:pre-wrap;">${data.message}</p>
+                    </div>` : ""}
+                  </td>
+                </tr>
+              </table>
+
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg,#0c2d6b 0%,#1354c9 100%);border-radius:12px;">
+                <tr>
+                  <td style="padding:24px;text-align:center;">
+                    <p style="color:rgba(255,255,255,0.9);font-size:14px;line-height:1.6;margin:0 0 4px;">
+                      <strong>Was passiert als Nächstes?</strong>
+                    </p>
+                    <p style="color:rgba(255,255,255,0.7);font-size:13px;line-height:1.6;margin:0;">
+                      Unser Team analysiert Ihre Anfrage und meldet sich persönlich bei Ihnen – per E-Mail oder Telefon.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="color:#4a4a68;font-size:15px;line-height:1.7;margin:24px 0 0;">
+                Mit besten Grüßen,<br>
+                <strong style="color:#1a1a2e;">Ihr Soulite Consulting Team</strong>
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color:#f8f9fc;padding:24px 40px;border-top:1px solid #e8eaf0;text-align:center;">
+              <p style="color:#8a8aa3;font-size:11px;margin:0 0 4px;">Soulite Consulting Solutions</p>
+              <p style="color:#8a8aa3;font-size:11px;margin:0 0 4px;">
+                <a href="mailto:info@soulite-consulting.de" style="color:#1354c9;text-decoration:none;">info@soulite-consulting.de</a>
+              </p>
+              <p style="color:#b0b0c0;font-size:10px;margin:8px 0 0;">
+                Diese E-Mail wurde automatisch generiert. Bitte antworten Sie nicht direkt auf diese Nachricht.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`,
         });
       } catch (mailError) {
         console.error("Email notification failed:", mailError);
