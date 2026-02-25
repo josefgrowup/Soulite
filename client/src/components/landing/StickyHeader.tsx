@@ -40,7 +40,7 @@ export default function StickyHeader() {
       transition={{ type: "spring", damping: 20, stiffness: 80, delay: 0.3 }}
       data-testid="sticky-header"
     >
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-18 md:h-20 flex items-center justify-between gap-4">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-22 md:h-24 flex items-center justify-between gap-4">
         <motion.a
           href="/"
           className="flex items-center gap-2 shrink-0"
@@ -48,7 +48,7 @@ export default function StickyHeader() {
           whileHover={{ scale: 1.05 }}
           transition={{ type: "spring", stiffness: 300 }}
         >
-          <img src={logoPath} alt="Soulite" className="h-12 md:h-14 w-auto drop-shadow-md" />
+          <img src={logoPath} alt="Soulite" className="h-20 md:h-24 w-auto drop-shadow-md" />
         </motion.a>
 
         <nav className="hidden lg:flex items-center gap-1">

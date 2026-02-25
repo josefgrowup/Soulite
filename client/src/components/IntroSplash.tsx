@@ -48,7 +48,7 @@ export default function IntroSplash({ onComplete }: { onComplete: () => void }) 
             <motion.img
               src={logoPath}
               alt="Soulite"
-              className="h-20 md:h-28 w-auto drop-shadow-2xl"
+              className="h-36 md:h-48 w-auto drop-shadow-2xl"
               initial={{ opacity: 0, scale: 0.3, rotateY: -90 }}
               animate={
                 phase === "logo"

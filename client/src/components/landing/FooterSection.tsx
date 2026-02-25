@@ -31,7 +31,7 @@ export default function FooterSection() {
               <img
                 src={logoPath}
                 alt="Soulite"
-                className="h-12 md:h-14 w-auto cursor-pointer select-none"
+                className="h-20 md:h-24 w-auto cursor-pointer select-none"
                 onClick={handleLogoClick}
                 draggable={false}
                 data-testid="footer-logo"
