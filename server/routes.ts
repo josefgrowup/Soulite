@@ -1,16 +1,150 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { insertContactSubmissionSchema } from "@shared/schema";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post("/api/analytics/track", async (req, res) => {
+    try {
+      const { events } = req.body;
+      if (Array.isArray(events) && events.length > 0) {
+        const mapped = events.map((e: any) => ({
+          sessionId: e.sessionId || "unknown",
+          eventType: e.eventType || "unknown",
+          page: e.page || null,
+          data: e.data || null,
+          deviceType: e.deviceType || null,
+          browser: e.browser || null,
+          viewport: e.viewport || null,
+          referrer: e.referrer || null,
+        }));
+        await storage.trackEvents(mapped);
+      } else if (req.body.eventType) {
+        await storage.trackEvent({
+          sessionId: req.body.sessionId || "unknown",
+          eventType: req.body.eventType,
+          page: req.body.page || null,
+          data: req.body.data || null,
+          deviceType: req.body.deviceType || null,
+          browser: req.body.browser || null,
+          viewport: req.body.viewport || null,
+          referrer: req.body.referrer || null,
+        });
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Analytics track error:", error);
+      res.status(500).json({ error: "Failed to track event" });
+    }
+  });
+
+  app.post("/api/analytics/consent", async (req, res) => {
+    try {
+      const { sessionId, analytics, marketing } = req.body;
+      await storage.saveConsent({
+        sessionId: sessionId || "unknown",
+        analytics: analytics || 0,
+        marketing: marketing || 0,
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to save consent" });
+    }
+  });
+
+  app.get("/api/analytics/stats", isAuthenticated, async (_req, res) => {
+    try {
+      const stats = await storage.getBasicStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Stats error:", error);
+      res.status(500).json({ error: "Failed to fetch stats" });
+    }
+  });
+
+  app.get("/api/analytics/advanced", isAuthenticated, async (_req, res) => {
+    try {
+      const stats = await storage.getAdvancedStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Advanced stats error:", error);
+      res.status(500).json({ error: "Failed to fetch advanced stats" });
+    }
+  });
+
+  app.post("/api/analytics/ai-analysis", isAuthenticated, async (_req, res) => {
+    try {
+      const allData = await storage.getAllAnalyticsData();
+      const prompt = `Du bist ein Experte für Website-Analytics und Conversion-Optimierung. Analysiere die folgenden Website-Daten und gib konkrete, umsetzbare Optimierungsvorschläge auf Deutsch:
+
+Basis-Statistiken:
+- Views heute: ${allData.basic.views?.today || 0}, Woche: ${allData.basic.views?.week || 0}, Monat: ${allData.basic.views?.month || 0}
+- Besucher heute: ${allData.basic.visitors?.today || 0}, Woche: ${allData.basic.visitors?.week || 0}, Monat: ${allData.basic.visitors?.month || 0}
+- Top-Seiten: ${JSON.stringify(allData.basic.topPages || [])}
+- Geräte: ${JSON.stringify(allData.basic.devices || [])}
+
+Erweiterte Daten:
+- Scroll-Events: ${allData.advanced.scroll?.length || 0} Datenpunkte
+- Sektions-Views: ${JSON.stringify(allData.advanced.sectionViews || [])}
+- Rage-Clicks: ${JSON.stringify(allData.advanced.rageClicks || [])}
+- Formular-Events: ${JSON.stringify(allData.advanced.formEvents || [])}
+- Funnel-Daten: ${JSON.stringify(allData.advanced.funnelEvents || [])}
+
+Bitte gib:
+1. Eine Zusammenfassung der wichtigsten Erkenntnisse
+2. 3-5 konkrete Optimierungsvorschläge mit Priorität
+3. Auffälligkeiten oder Probleme (z.B. hohe Bounce-Rate, Rage-Clicks)
+4. Empfehlungen für die nächsten Schritte`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.2",
+        messages: [{ role: "user", content: prompt }],
+        max_completion_tokens: 8192,
+      });
+
+      const analysis = response.choices[0]?.message?.content || "Keine Analyse verfügbar.";
+      res.json({ analysis });
+    } catch (error) {
+      console.error("AI analysis error:", error);
+      res.status(500).json({ error: "Failed to generate AI analysis" });
+    }
+  });
+
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const parsed = insertContactSubmissionSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Ungültige Daten", details: parsed.error.issues });
+      }
+      await storage.createContactSubmission(parsed.data);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Contact submission error:", error);
+      res.status(500).json({ error: "Failed to save contact" });
+    }
+  });
+
+  app.get("/api/admin/contacts", isAuthenticated, async (_req, res) => {
+    try {
+      const contacts = await storage.getContactSubmissions();
+      res.json(contacts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch contacts" });
+    }
+  });
 
   return httpServer;
 }

@@ -1,38 +1,192 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  analyticsEvents, cookieConsents, contactSubmissions,
+  type InsertAnalyticsEvent, type AnalyticsEvent,
+  type InsertCookieConsent, type CookieConsent,
+  type InsertContactSubmission, type ContactSubmission,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, sql, gte, and, count } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  trackEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
+  trackEvents(events: InsertAnalyticsEvent[]): Promise<void>;
+  saveConsent(consent: InsertCookieConsent): Promise<CookieConsent>;
+  createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
+  getContactSubmissions(): Promise<ContactSubmission[]>;
+  getBasicStats(): Promise<any>;
+  getAdvancedStats(): Promise<any>;
+  getAllAnalyticsData(): Promise<any>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async trackEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent> {
+    const [result] = await db.insert(analyticsEvents).values(event).returning();
+    return result;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async trackEvents(events: InsertAnalyticsEvent[]): Promise<void> {
+    if (events.length === 0) return;
+    await db.insert(analyticsEvents).values(events);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async saveConsent(consent: InsertCookieConsent): Promise<CookieConsent> {
+    const [result] = await db.insert(cookieConsents).values(consent).returning();
+    return result;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission> {
+    const [result] = await db.insert(contactSubmissions).values(submission).returning();
+    return result;
+  }
+
+  async getContactSubmissions(): Promise<ContactSubmission[]> {
+    return db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+  }
+
+  async getBasicStats(): Promise<any> {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const weekStart = new Date(todayStart);
+    weekStart.setDate(weekStart.getDate() - 7);
+    const monthStart = new Date(todayStart);
+    monthStart.setDate(monthStart.getDate() - 30);
+
+    const [viewsToday] = await db.select({ count: count() }).from(analyticsEvents)
+      .where(and(eq(analyticsEvents.eventType, "page_view"), gte(analyticsEvents.createdAt, todayStart)));
+    const [viewsWeek] = await db.select({ count: count() }).from(analyticsEvents)
+      .where(and(eq(analyticsEvents.eventType, "page_view"), gte(analyticsEvents.createdAt, weekStart)));
+    const [viewsMonth] = await db.select({ count: count() }).from(analyticsEvents)
+      .where(and(eq(analyticsEvents.eventType, "page_view"), gte(analyticsEvents.createdAt, monthStart)));
+
+    const [visitorsToday] = await db.select({ count: sql<number>`count(distinct ${analyticsEvents.sessionId})` }).from(analyticsEvents)
+      .where(gte(analyticsEvents.createdAt, todayStart));
+    const [visitorsWeek] = await db.select({ count: sql<number>`count(distinct ${analyticsEvents.sessionId})` }).from(analyticsEvents)
+      .where(gte(analyticsEvents.createdAt, weekStart));
+    const [visitorsMonth] = await db.select({ count: sql<number>`count(distinct ${analyticsEvents.sessionId})` }).from(analyticsEvents)
+      .where(gte(analyticsEvents.createdAt, monthStart));
+
+    const topPages = await db.select({
+      page: analyticsEvents.page,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "page_view"))
+      .groupBy(analyticsEvents.page)
+      .orderBy(desc(count()))
+      .limit(10);
+
+    const devices = await db.select({
+      deviceType: analyticsEvents.deviceType,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(sql`${analyticsEvents.deviceType} is not null`)
+      .groupBy(analyticsEvents.deviceType)
+      .orderBy(desc(count()));
+
+    const interactions = await db.select({
+      eventType: analyticsEvents.eventType,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(sql`${analyticsEvents.eventType} in ('click', 'form', 'video_view')`)
+      .groupBy(analyticsEvents.eventType);
+
+    const trend = await db.select({
+      date: sql<string>`to_char(${analyticsEvents.createdAt}, 'YYYY-MM-DD')`,
+      views: count(),
+      visitors: sql<number>`count(distinct ${analyticsEvents.sessionId})`,
+    }).from(analyticsEvents)
+      .where(and(eq(analyticsEvents.eventType, "page_view"), gte(analyticsEvents.createdAt, monthStart)))
+      .groupBy(sql`to_char(${analyticsEvents.createdAt}, 'YYYY-MM-DD')`)
+      .orderBy(sql`to_char(${analyticsEvents.createdAt}, 'YYYY-MM-DD')`);
+
+    return {
+      views: { today: viewsToday?.count || 0, week: viewsWeek?.count || 0, month: viewsMonth?.count || 0 },
+      visitors: { today: visitorsToday?.count || 0, week: visitorsWeek?.count || 0, month: visitorsMonth?.count || 0 },
+      topPages,
+      devices,
+      interactions,
+      trend,
+    };
+  }
+
+  async getAdvancedStats(): Promise<any> {
+    const scrollEvents = await db.select({
+      data: analyticsEvents.data,
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "scroll"))
+      .orderBy(desc(analyticsEvents.createdAt))
+      .limit(500);
+
+    const sectionViews = await db.select({
+      data: analyticsEvents.data,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "section_view"))
+      .groupBy(analyticsEvents.data)
+      .orderBy(desc(count()));
+
+    const sectionDwell = await db.select({
+      data: analyticsEvents.data,
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "section_dwell"))
+      .orderBy(desc(analyticsEvents.createdAt))
+      .limit(500);
+
+    const formEvents = await db.select({
+      data: analyticsEvents.data,
+      eventType: analyticsEvents.eventType,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(sql`${analyticsEvents.eventType} like 'form%' or ${analyticsEvents.eventType} = 'form'`)
+      .groupBy(analyticsEvents.data, analyticsEvents.eventType);
+
+    const funnelEvents = await db.select({
+      data: analyticsEvents.data,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "funnel"))
+      .groupBy(analyticsEvents.data);
+
+    const rageClicks = await db.select({
+      data: analyticsEvents.data,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "rage_click"))
+      .groupBy(analyticsEvents.data)
+      .orderBy(desc(count()))
+      .limit(20);
+
+    const sessionEvents = await db.select({
+      data: analyticsEvents.data,
+    }).from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, "session_end"))
+      .orderBy(desc(analyticsEvents.createdAt))
+      .limit(500);
+
+    const videoEvents = await db.select({
+      eventType: analyticsEvents.eventType,
+      data: analyticsEvents.data,
+      count: count(),
+    }).from(analyticsEvents)
+      .where(sql`${analyticsEvents.eventType} like 'video%'`)
+      .groupBy(analyticsEvents.eventType, analyticsEvents.data);
+
+    return {
+      scroll: scrollEvents,
+      sectionViews,
+      sectionDwell,
+      formEvents,
+      funnelEvents,
+      rageClicks,
+      sessionEvents,
+      videoEvents,
+    };
+  }
+
+  async getAllAnalyticsData(): Promise<any> {
+    const basic = await this.getBasicStats();
+    const advanced = await this.getAdvancedStats();
+    return { basic, advanced };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
