@@ -1,8 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { User } from "@shared/models/auth";
 
-async function fetchUser(): Promise<User | null> {
-  const response = await fetch("/api/auth/user", {
+interface AdminUser {
+  authenticated: boolean;
+  username: string;
+}
+
+async function fetchAdmin(): Promise<AdminUser | null> {
+  const response = await fetch("/api/admin/me", {
     credentials: "include",
   });
 
@@ -17,30 +21,33 @@ async function fetchUser(): Promise<User | null> {
   return response.json();
 }
 
-async function logout(): Promise<void> {
-  window.location.href = "/api/logout";
+async function logoutAdmin(): Promise<void> {
+  await fetch("/api/admin/logout", {
+    method: "POST",
+    credentials: "include",
+  });
 }
 
 export function useAuth() {
   const queryClient = useQueryClient();
-  const { data: user, isLoading } = useQuery<User | null>({
-    queryKey: ["/api/auth/user"],
-    queryFn: fetchUser,
+  const { data: user, isLoading } = useQuery<AdminUser | null>({
+    queryKey: ["/api/admin/me"],
+    queryFn: fetchAdmin,
     retry: false,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 
   const logoutMutation = useMutation({
-    mutationFn: logout,
+    mutationFn: logoutAdmin,
     onSuccess: () => {
-      queryClient.setQueryData(["/api/auth/user"], null);
+      queryClient.setQueryData(["/api/admin/me"], null);
     },
   });
 
   return {
     user,
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated: !!user?.authenticated,
     logout: logoutMutation.mutate,
     isLoggingOut: logoutMutation.isPending,
   };

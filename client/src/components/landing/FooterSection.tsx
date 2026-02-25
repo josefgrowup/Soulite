@@ -1,13 +1,20 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { LogIn, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { LogIn, X, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import logoPath from "@assets/Inc_studio_(2)_1772031069616.png";
 
 export default function FooterSection() {
   const [showLogin, setShowLogin] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const clickCount = useRef(0);
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { toast } = useToast();
 
   const handleLogoClick = () => {
     clickCount.current += 1;
@@ -19,6 +26,42 @@ export default function FooterSection() {
       clickTimer.current = setTimeout(() => {
         clickCount.current = 0;
       }, 600);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username || !password) return;
+
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (res.ok) {
+        setShowLogin(false);
+        setUsername("");
+        setPassword("");
+        window.location.href = "/admin";
+      } else {
+        toast({
+          title: "Login fehlgeschlagen",
+          description: "Benutzername oder Passwort ist falsch.",
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Fehler",
+        description: "Verbindung zum Server fehlgeschlagen.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -95,17 +138,49 @@ export default function FooterSection() {
                 </p>
               </div>
 
-              <Button
-                className="w-full"
-                size="lg"
-                onClick={() => {
-                  window.location.href = "/api/login";
-                }}
-                data-testid="button-replit-login"
-              >
-                <LogIn className="mr-2 h-4 w-4" />
-                Mit Replit anmelden
-              </Button>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="admin-username">Benutzername</Label>
+                  <Input
+                    id="admin-username"
+                    type="text"
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Benutzername eingeben"
+                    disabled={isLoading}
+                    data-testid="input-admin-username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="admin-password">Passwort</Label>
+                  <Input
+                    id="admin-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Passwort eingeben"
+                    disabled={isLoading}
+                    data-testid="input-admin-password"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="lg"
+                  disabled={isLoading || !username || !password}
+                  data-testid="button-admin-login"
+                >
+                  {isLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <LogIn className="mr-2 h-4 w-4" />
+                  )}
+                  Anmelden
+                </Button>
+              </form>
 
               <p className="text-xs text-muted-foreground text-center mt-4">
                 Nur für autorisierte Administratoren.

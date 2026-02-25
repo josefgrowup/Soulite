@@ -1,7 +1,6 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { insertContactSubmissionSchema } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -10,12 +9,52 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
+function isAdmin(req: Request, res: Response, next: NextFunction) {
+  if (req.session && (req.session as any).isAdmin) {
+    return next();
+  }
+  return res.status(401).json({ error: "Nicht autorisiert" });
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  await setupAuth(app);
-  registerAuthRoutes(app);
+
+  app.post("/api/admin/login", (req, res) => {
+    const { username, password } = req.body;
+    const adminUser = process.env.ADMIN_USERNAME;
+    const adminPass = process.env.ADMIN_PASSWORD;
+
+    if (!adminUser || !adminPass) {
+      return res.status(500).json({ error: "Admin-Zugangsdaten nicht konfiguriert" });
+    }
+
+    if (username === adminUser && password === adminPass) {
+      (req.session as any).isAdmin = true;
+      return res.json({ ok: true });
+    }
+
+    return res.status(401).json({ error: "Ungültige Zugangsdaten" });
+  });
+
+  app.post("/api/admin/logout", (req, res) => {
+    if (req.session) {
+      (req.session as any).isAdmin = false;
+      req.session.destroy(() => {
+        res.json({ ok: true });
+      });
+    } else {
+      res.json({ ok: true });
+    }
+  });
+
+  app.get("/api/admin/me", (req, res) => {
+    if (req.session && (req.session as any).isAdmin) {
+      return res.json({ authenticated: true, username: process.env.ADMIN_USERNAME });
+    }
+    return res.status(401).json({ authenticated: false });
+  });
 
   app.post("/api/analytics/track", async (req, res) => {
     try {
@@ -65,7 +104,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/analytics/stats", isAuthenticated, async (_req, res) => {
+  app.get("/api/analytics/stats", isAdmin, async (_req, res) => {
     try {
       const stats = await storage.getBasicStats();
       res.json(stats);
@@ -75,7 +114,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/analytics/advanced", isAuthenticated, async (_req, res) => {
+  app.get("/api/analytics/advanced", isAdmin, async (_req, res) => {
     try {
       const stats = await storage.getAdvancedStats();
       res.json(stats);
@@ -85,7 +124,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/analytics/ai-analysis", isAuthenticated, async (_req, res) => {
+  app.post("/api/analytics/ai-analysis", isAdmin, async (_req, res) => {
     try {
       const allData = await storage.getAllAnalyticsData();
       const prompt = `Du bist ein Experte für Website-Analytics und Conversion-Optimierung. Analysiere die folgenden Website-Daten und gib konkrete, umsetzbare Optimierungsvorschläge auf Deutsch:
@@ -137,7 +176,7 @@ Bitte gib:
     }
   });
 
-  app.get("/api/admin/contacts", isAuthenticated, async (_req, res) => {
+  app.get("/api/admin/contacts", isAdmin, async (_req, res) => {
     try {
       const contacts = await storage.getContactSubmissions();
       res.json(contacts);

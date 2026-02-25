@@ -83,13 +83,10 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-3">
-            {user?.profileImageUrl && (
-              <img src={user.profileImageUrl} alt="" className="h-8 w-8 rounded-full" />
-            )}
             <span className="text-sm text-muted-foreground hidden sm:inline">
-              {user?.firstName || user?.email || "Admin"}
+              {user?.username || "Admin"}
             </span>
-            <Button size="sm" variant="outline" onClick={() => logout()} data-testid="button-logout">
+            <Button size="sm" variant="outline" onClick={() => { logout(); window.location.href = "/"; }} data-testid="button-logout">
               <LogOut className="h-4 w-4 mr-2" />
               Abmelden
             </Button>

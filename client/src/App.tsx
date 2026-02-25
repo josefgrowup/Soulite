@@ -22,7 +22,7 @@ function AdminRoute() {
   }
 
   if (!isAuthenticated) {
-    window.location.href = "/api/login";
+    window.location.href = "/";
     return null;
   }
 
