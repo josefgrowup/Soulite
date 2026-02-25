@@ -40,7 +40,7 @@ export default function ContactSection() {
       toast({ title: "Bitte bestätige die Datenschutzerklärung.", variant: "destructive" });
       return;
     }
-    if (!formData.name || !formData.email) {
+    if (!formData.name || !formData.email || !formData.phone) {
       toast({ title: "Bitte fülle alle Pflichtfelder aus.", variant: "destructive" });
       return;
     }
@@ -177,13 +177,14 @@ export default function ContactSection() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Telefon</Label>
+                  <Label htmlFor="phone">Telefon *</Label>
                   <Input
                     id="phone"
                     placeholder="+49 ..."
                     value={formData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     onFocus={() => handleFocus("phone")}
+                    required
                     className="rounded-xl"
                     data-testid="input-phone"
                   />

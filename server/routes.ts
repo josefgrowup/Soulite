@@ -334,6 +334,29 @@ Bitte gib:
     }
   });
 
+  app.patch("/api/admin/contacts/:id/notes", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { notes } = req.body;
+      const updated = await storage.updateContactNotes(id, notes || "");
+      res.json(updated);
+    } catch (error) {
+      console.error("Update notes error:", error);
+      res.status(500).json({ error: "Failed to update notes" });
+    }
+  });
+
+  app.delete("/api/admin/contacts/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteContact(id);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Delete contact error:", error);
+      res.status(500).json({ error: "Failed to delete contact" });
+    }
+  });
+
   app.get("/api/admin/todos", isAdmin, async (_req, res) => {
     try {
       const items = await storage.getTodos();

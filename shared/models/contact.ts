@@ -29,9 +29,10 @@ export const contactSubmissions = pgTable("contact_submissions", {
   email: varchar("email", { length: 255 }).notNull(),
   company: varchar("company", { length: 255 }),
   website: text("website"),
-  phone: varchar("phone", { length: 50 }),
+  phone: varchar("phone", { length: 50 }).notNull(),
   usage: varchar("usage", { length: 255 }),
   message: text("message"),
+  notes: text("notes"),
   status: varchar("status", { length: 50 }).default("neu").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
@@ -40,6 +41,7 @@ export const insertContactSubmissionSchema = createInsertSchema(contactSubmissio
   id: true,
   createdAt: true,
   status: true,
+  notes: true,
 });
 
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;

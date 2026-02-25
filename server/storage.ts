@@ -15,6 +15,8 @@ export interface IStorage {
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
   getContactSubmissions(): Promise<ContactSubmission[]>;
   updateContactStatus(id: number, status: string): Promise<ContactSubmission>;
+  updateContactNotes(id: number, notes: string): Promise<ContactSubmission>;
+  deleteContact(id: number): Promise<void>;
   getBasicStats(): Promise<any>;
   getAdvancedStats(): Promise<any>;
   getAllAnalyticsData(): Promise<any>;
@@ -200,6 +202,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contactSubmissions.id, id))
       .returning();
     return result;
+  }
+
+  async updateContactNotes(id: number, notes: string): Promise<ContactSubmission> {
+    const [result] = await db.update(contactSubmissions)
+      .set({ notes })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteContact(id: number): Promise<void> {
+    await db.delete(contactSubmissions).where(eq(contactSubmissions.id, id));
   }
 
   async getTodos(): Promise<Todo[]> {
