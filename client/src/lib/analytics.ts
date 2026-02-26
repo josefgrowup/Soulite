@@ -12,6 +12,7 @@ interface AnalyticsEvent {
 }
 
 let consentGiven = false;
+let initialized = false;
 let sessionId = "";
 let eventQueue: AnalyticsEvent[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -19,6 +20,9 @@ const scrollMilestones = new Set<number>();
 const sectionTimers = new Map<string, number>();
 const MILESTONES = [10, 25, 50, 75, 90, 100];
 const pageStartTime = Date.now();
+
+const abortController: { current: AbortController | null } = { current: null };
+let sectionObserver: IntersectionObserver | null = null;
 
 function generateSessionId(): string {
   return "s_" + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
@@ -87,33 +91,49 @@ function flushEvents() {
 }
 
 export function initAnalytics(analyticsConsent: boolean) {
-  consentGiven = analyticsConsent;
   if (!analyticsConsent) {
-    sessionId = "";
-    eventQueue = [];
+    revokeAnalytics();
     return;
   }
+  consentGiven = true;
+  if (initialized) return;
+  initialized = true;
+
+  abortController.current = new AbortController();
+  const signal = abortController.current.signal;
+
   getSessionId();
   trackPageView();
-  setupScrollTracking();
-  setupSectionTracking();
-  setupClickTracking();
-  window.addEventListener("beforeunload", handleSessionEnd);
+  setupScrollTracking(signal);
+  setupSectionTracking(signal);
+  setupClickTracking(signal);
+  window.addEventListener("beforeunload", handleSessionEnd, { signal });
 }
 
 export function revokeAnalytics() {
   consentGiven = false;
+  initialized = false;
   sessionId = "";
   eventQueue = [];
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
   scrollMilestones.clear();
   sectionTimers.clear();
+
+  if (abortController.current) {
+    abortController.current.abort();
+    abortController.current = null;
+  }
+  if (sectionObserver) {
+    sectionObserver.disconnect();
+    sectionObserver = null;
+  }
 }
 
 function trackPageView() {
   queueEvent("page_view", { url: window.location.href, title: document.title });
 }
 
-function setupScrollTracking() {
+function setupScrollTracking(signal: AbortSignal) {
   let ticking = false;
   window.addEventListener("scroll", () => {
     if (!ticking) {
@@ -131,11 +151,11 @@ function setupScrollTracking() {
       });
       ticking = true;
     }
-  });
+  }, { signal });
 }
 
-function setupSectionTracking() {
-  const observer = new IntersectionObserver((entries) => {
+function setupSectionTracking(signal: AbortSignal) {
+  sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const sectionId = entry.target.getAttribute("data-section");
       if (!sectionId) return;
@@ -154,16 +174,21 @@ function setupSectionTracking() {
     });
   }, { threshold: 0.3 });
 
-  setTimeout(() => {
+  const observer = sectionObserver;
+  const timeoutId = setTimeout(() => {
     document.querySelectorAll("[data-section]").forEach((el) => observer.observe(el));
   }, 1000);
+
+  signal.addEventListener("abort", () => {
+    clearTimeout(timeoutId);
+  });
 }
 
 let lastClickTarget = "";
 let clickCount = 0;
 let clickTimer: ReturnType<typeof setTimeout> | null = null;
 
-function setupClickTracking() {
+function setupClickTracking(signal: AbortSignal) {
   document.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
     const btn = target.closest("button, a, [data-testid]");
@@ -182,7 +207,7 @@ function setupClickTracking() {
     }
     if (clickTimer) clearTimeout(clickTimer);
     clickTimer = setTimeout(() => { clickCount = 0; lastClickTarget = ""; }, 1000);
-  });
+  }, { signal });
 }
 
 export function trackFormEvent(action: string, field?: string) {
@@ -194,6 +219,7 @@ export function trackFunnelStep(step: string) {
 }
 
 function handleSessionEnd() {
+  if (!consentGiven) return;
   const maxScroll = Math.max(...Array.from(scrollMilestones), 0);
   queueEvent("session_end", {
     totalTime: Date.now() - pageStartTime,

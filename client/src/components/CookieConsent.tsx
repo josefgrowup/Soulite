@@ -5,6 +5,20 @@ import { Switch } from "@/components/ui/switch";
 import { Cookie } from "lucide-react";
 import { initAnalytics, revokeAnalytics } from "@/lib/analytics";
 
+export function getConsentState(): { analytics: boolean; marketing: boolean } | null {
+  const consent = localStorage.getItem("scs_cookie_consent");
+  if (!consent) return null;
+  try {
+    return JSON.parse(consent);
+  } catch {
+    return null;
+  }
+}
+
+export function reopenCookieSettings() {
+  window.dispatchEvent(new CustomEvent("scs-reopen-cookies"));
+}
+
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -12,13 +26,26 @@ export default function CookieConsent() {
   const [marketingConsent, setMarketingConsent] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem("scs_cookie_consent");
+    const consent = getConsentState();
     if (!consent) {
       setTimeout(() => setVisible(true), 1500);
     } else {
-      const parsed = JSON.parse(consent);
-      if (parsed.analytics) initAnalytics(true);
+      setAnalyticsConsent(consent.analytics);
+      setMarketingConsent(consent.marketing);
+      if (consent.analytics) initAnalytics(true);
     }
+
+    const handleReopen = () => {
+      const current = getConsentState();
+      if (current) {
+        setAnalyticsConsent(current.analytics);
+        setMarketingConsent(current.marketing);
+      }
+      setShowDetails(true);
+      setVisible(true);
+    };
+    window.addEventListener("scs-reopen-cookies", handleReopen);
+    return () => window.removeEventListener("scs-reopen-cookies", handleReopen);
   }, []);
 
   const saveConsent = (analytics: boolean, marketing: boolean) => {
@@ -53,7 +80,10 @@ export default function CookieConsent() {
               <div>
                 <h3 className="text-lg font-semibold mb-1">Cookie-Einstellungen</h3>
                 <p className="text-sm text-muted-foreground">
-                  Wir verwenden Cookies, um unsere Website zu verbessern. Notwendige Cookies sind für den Betrieb erforderlich.
+                  Wir verwenden Cookies und ähnliche Technologien. Notwendige Cookies sind für den technischen Betrieb
+                  erforderlich und werden stets gesetzt. Analytics- und Marketing-Cookies werden <strong>nur mit Ihrer
+                  ausdrücklichen Einwilligung</strong> aktiviert. Weitere Informationen finden Sie in unserer{" "}
+                  <a href="/datenschutz" className="text-primary underline" target="_blank">Datenschutzerklärung</a>.
                 </p>
               </div>
             </div>
@@ -70,21 +100,32 @@ export default function CookieConsent() {
                   <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-muted/50">
                     <div>
                       <p className="text-sm font-medium">Notwendig</p>
-                      <p className="text-xs text-muted-foreground">Für den Betrieb der Website erforderlich</p>
+                      <p className="text-xs text-muted-foreground">
+                        Technisch erforderlich für den Betrieb der Website (z.B. Session-Cookie).
+                        Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
+                      </p>
                     </div>
                     <Switch checked disabled />
                   </div>
                   <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-muted/50">
                     <div>
                       <p className="text-sm font-medium">Analytics</p>
-                      <p className="text-xs text-muted-foreground">Hilft uns, die Website-Nutzung zu verstehen</p>
+                      <p className="text-xs text-muted-foreground">
+                        Eigenes, selbst gehostetes Tracking-System. Keine Weitergabe an Dritte, keine IP-Speicherung.
+                        Erhobene Daten: Seitenaufrufe, Scroll-Tiefe, Verweildauer, Gerätetyp (anonymisiert).
+                        Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO.
+                      </p>
                     </div>
                     <Switch checked={analyticsConsent} onCheckedChange={setAnalyticsConsent} data-testid="switch-analytics" />
                   </div>
                   <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-muted/50">
                     <div>
                       <p className="text-sm font-medium">Marketing</p>
-                      <p className="text-xs text-muted-foreground">Für personalisierte Werbung (z.B. Meta Pixel)</p>
+                      <p className="text-xs text-muted-foreground">
+                        Meta Pixel für personalisierte Werbung auf Facebook/Instagram. Daten können an
+                        Meta Platforms Ireland Ltd. übermittelt werden.
+                        Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO.
+                      </p>
                     </div>
                     <Switch checked={marketingConsent} onCheckedChange={setMarketingConsent} data-testid="switch-marketing" />
                   </div>
@@ -109,6 +150,10 @@ export default function CookieConsent() {
                 Nur notwendige
               </Button>
             </div>
+
+            <p className="text-[10px] text-muted-foreground mt-3">
+              Sie können Ihre Einwilligung jederzeit über „Cookie-Einstellungen" in der Fußzeile widerrufen (Art. 7 Abs. 3 DSGVO).
+            </p>
           </div>
         </motion.div>
       )}

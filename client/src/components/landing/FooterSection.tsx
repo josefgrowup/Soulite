@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, X, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { reopenCookieSettings } from "@/components/CookieConsent";
 import logoPath from "@assets/Inc_studio_(2)_1772031069616.png";
 
 export default function FooterSection() {
@@ -91,6 +92,13 @@ export default function FooterSection() {
               <a href="/datenschutz" className="hover:text-foreground transition-colors" data-testid="link-datenschutz">
                 Datenschutz
               </a>
+              <button
+                onClick={reopenCookieSettings}
+                className="hover:text-foreground transition-colors"
+                data-testid="button-cookie-settings"
+              >
+                Cookie-Einstellungen
+              </button>
             </div>
           </div>
 
