@@ -19,25 +19,28 @@ export default function Impressum() {
           <h2>Impressum</h2>
           <h3>Angaben gemäß § 5 TMG</h3>
           <p>
-            Soulite Consulting Solutions<br />
-            Alexander Ogorodnikov & Denis Tielmann<br />
-            [Adresse wird ergänzt]<br />
-            [PLZ Ort]
+            Soulite, Tielmann, Ogorodnikov GbR<br />
+            Mecklenburger Weg 14<br />
+            33102 Paderborn
+          </p>
+          <h3>Vertreten durch</h3>
+          <p>
+            Denis Tielmann und Alexander Ogorodnikov
           </p>
           <h3>Kontakt</h3>
           <p>
-            E-Mail: info@soulite-consulting.de<br />
-            Telefon: [wird ergänzt]
+            Telefon: 0176 82363328<br />
+            E-Mail: info@soulite.net
           </p>
-          <h3>Umsatzsteuer-ID</h3>
+          <h3>Steuernummer</h3>
           <p>
-            Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG:<br />
-            [wird ergänzt]
+            Steuernummer: 339/5748/2694
           </p>
           <h3>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h3>
           <p>
-            Alexander Ogorodnikov & Denis Tielmann<br />
-            [Adresse wird ergänzt]
+            Denis Tielmann und Alexander Ogorodnikov<br />
+            Mecklenburger Weg 14<br />
+            33102 Paderborn
           </p>
           <h3>Haftungsausschluss</h3>
           <p>
