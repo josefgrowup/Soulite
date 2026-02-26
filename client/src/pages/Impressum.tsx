@@ -23,28 +23,30 @@ export default function Impressum() {
             Mecklenburger Weg 14<br />
             33102 Paderborn
           </p>
-          <h3>Vertreten durch</h3>
+          <h3>Vertreten durch die Gesellschafter</h3>
           <p>
             Denis Tielmann und Alexander Ogorodnikov
           </p>
           <h3>Kontakt</h3>
           <p>
-            Telefon: 0176 82363328<br />
+            Telefon: 017682363328<br />
             E-Mail: info@soulite.net
           </p>
           <h3>Steuernummer</h3>
           <p>
-            Steuernummer: 339/5748/2694
+            Steuernummer: 339 5748 2694<br />
+            Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: DE367524868
           </p>
-          <h3>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h3>
+          <h3>Verbraucherstreitbeilegung / Universalschlichtungsstelle</h3>
           <p>
-            Denis Tielmann und Alexander Ogorodnikov<br />
-            Mecklenburger Weg 14<br />
-            33102 Paderborn
+            Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
           </p>
-          <h3>Haftungsausschluss</h3>
+          <h3>Hinweis zur Online-Streitbeilegung (OS-Plattform)</h3>
           <p>
-            Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.
+            Die EU-OS-Plattform wurde zum 20.07.2025 eingestellt. Ein entsprechender Link ist daher nicht mehr bereitzustellen.
+          </p>
+          <p className="text-muted-foreground text-xs mt-8">
+            Stand: 26.02.2026
           </p>
         </div>
       </main>
