@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertContactSubmissionSchema, insertTodoSchema, LEAD_STATUSES } from "@shared/schema";
 import OpenAI from "openai";
 import nodemailer from "nodemailer";
+import { pseudonymizeForKI } from "./ki-pseudonymization";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -159,9 +160,11 @@ Bitte gib:
 3. Auffälligkeiten oder Probleme (z.B. hohe Bounce-Rate, Rage-Clicks)
 4. Empfehlungen für die nächsten Schritte`;
 
+      const cleanedPrompt = await pseudonymizeForKI(prompt, { recordType: "analytics" });
+
       const response = await openai.chat.completions.create({
         model: "gpt-5.2",
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "user", content: cleanedPrompt }],
         max_completion_tokens: 8192,
       });
 
@@ -349,6 +352,13 @@ Bitte gib:
   app.delete("/api/admin/contacts/:id", isAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      await storage.createAuditLog({
+        action: "contact_deleted",
+        recordType: "contact",
+        recordId: id,
+        performedBy: "admin",
+        metadata: {},
+      });
       await storage.deleteContact(id);
       res.json({ ok: true });
     } catch (error) {
@@ -396,6 +406,149 @@ Bitte gib:
       res.json({ ok: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete todo" });
+    }
+  });
+
+  // === Compliance Routes ===
+
+  app.get("/api/admin/audit-logs", isAdmin, async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 200;
+      const logs = await storage.getAuditLogs(limit);
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch audit logs" });
+    }
+  });
+
+  app.get("/api/admin/deletion-proposals", isAdmin, async (_req, res) => {
+    try {
+      const proposals = await storage.getDeletionProposals();
+      res.json(proposals);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch deletion proposals" });
+    }
+  });
+
+  app.post("/api/admin/deletion-proposals/:id/confirm", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const proposal = await storage.updateDeletionProposal(id, { status: "confirmed", reviewedBy: "admin" });
+      await storage.softDeleteContact(proposal.contactId);
+      await storage.createAuditLog({
+        action: "deletion_confirmed",
+        recordType: "contact",
+        recordId: proposal.contactId,
+        performedBy: "admin",
+        metadata: { proposalId: id },
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to confirm deletion" });
+    }
+  });
+
+  app.post("/api/admin/deletion-proposals/:id/postpone", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { days, note } = req.body;
+      const extDays = parseInt(days) || 30;
+      const newDeadline = new Date();
+      newDeadline.setDate(newDeadline.getDate() + extDays);
+      const proposal = await storage.updateDeletionProposal(id, {
+        status: "postponed",
+        reviewedBy: "admin",
+        note: note || `Verlängert um ${extDays} Tage`,
+        reviewDeadline: newDeadline,
+      });
+
+      const { db } = await import("./db");
+      const { contactSubmissions } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+      await db.update(contactSubmissions).set({
+        deletionStatus: "completed",
+        deletionReviewAt: null,
+        deletionReviewDeadline: null,
+      }).where(eq(contactSubmissions.id, proposal.contactId));
+
+      await storage.createAuditLog({
+        action: "deletion_postponed",
+        recordType: "contact",
+        recordId: proposal.contactId,
+        performedBy: "admin",
+        metadata: { proposalId: id, days: extDays, note },
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to postpone deletion" });
+    }
+  });
+
+  app.post("/api/admin/deletion-proposals/:id/exempt", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { reason } = req.body;
+      if (!reason) return res.status(400).json({ error: "Begründung erforderlich" });
+      const proposal = await storage.updateDeletionProposal(id, {
+        status: "exempt",
+        reviewedBy: "admin",
+        note: reason,
+      });
+      await storage.exemptContact(proposal.contactId, reason);
+      await storage.createAuditLog({
+        action: "deletion_exempted",
+        recordType: "contact",
+        recordId: proposal.contactId,
+        performedBy: "admin",
+        metadata: { proposalId: id, reason },
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to exempt from deletion" });
+    }
+  });
+
+  app.get("/api/admin/compliance-documents", isAdmin, async (_req, res) => {
+    try {
+      const docs = await storage.getComplianceDocuments();
+      res.json(docs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch compliance documents" });
+    }
+  });
+
+  app.post("/api/admin/compliance-documents", isAdmin, async (req, res) => {
+    try {
+      const { title, type, description, url, version } = req.body;
+      if (!title || !type) return res.status(400).json({ error: "Titel und Typ erforderlich" });
+      const doc = await storage.createComplianceDocument({ title, type, description, url, version, uploadedBy: "admin" });
+      await storage.createAuditLog({
+        action: "compliance_document_created",
+        recordType: "compliance_document",
+        recordId: doc.id,
+        performedBy: "admin",
+        metadata: { title, type },
+      });
+      res.json(doc);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create compliance document" });
+    }
+  });
+
+  app.delete("/api/admin/compliance-documents/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.createAuditLog({
+        action: "compliance_document_deleted",
+        recordType: "compliance_document",
+        recordId: id,
+        performedBy: "admin",
+        metadata: {},
+      });
+      await storage.deleteComplianceDocument(id);
+      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete compliance document" });
     }
   });
 

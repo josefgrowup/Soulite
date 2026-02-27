@@ -1,0 +1,428 @@
+Vollständige, ausführliche Anleitung: Kontrollierter Lösch‑Workflow mit Review‑Vorschlägen, Audit‑Nachweis und KI‑Sicherheitsregeln (wiederverwendbar für alle Programme)
+
+Ziel: Ein rechtssicherer, nachvollziehbarer und wiederverwendbarer Prozess, der
+personenbezogene Projektdaten grundsätzlich 12 Monate nach Abschluss löscht,
+1 Monat vor Ablauf ein automatisches Vorschlags‑/Review‑Verfahren auslöst,
+Admins die Möglichkeit gibt, Löschungen zu bestätigen, auszusetzen, zu verlängern oder Kunden zu kontaktieren,
+vollständige Audit‑Nachweise, Belege und DPA/AVV‑Dokumente im Admin‑Bereich bereitstellt,
+KI‑Datenübermittlungen pseudonymisiert bzw. kontrolliert und dokumentiert,
+alle Schritte technisch implementierbar und revisionssicher protokolliert.
+Unten finden Sie die komplette, Schritt‑für‑Schritt‑Anleitung mit:
+rechtlicher Grundstruktur (Formulierungen für TOM, Datenschutzerklärung, VVT, AGB),
+Datenmodelländerungen (DB‑Schema),
+vollständige Job‑ und Scheduler‑Logik (Pseudocode / SQL / Node‑Cron),
+Admin‑UI / UX‑Spezifikation (Buttons, Ansichten, Rechte),
+E‑Mail/Vorlagen und Kommunikationsregeln,
+Audit‑Logging‑Schema und Aufbewahrung,
+Backup‑/Retention‑Regeln & RTO/RPO,
+KI‑Übermittlungs‑Policy & Pseudonymisierungs‑Regeln,
+Compliance‑Belege & Admin‑Bereich („Compliance / Belege“ Button),
+Tests, Nachweise, und Checkliste für Rechtsprüfungen.
+Hinweis: Diese Anleitung ist ein technischer und organisatorischer Maßnahmenplan; sie hilft, Anforderungen der DSGVO zu erfüllen und Nachweise zu erbringen. Für rechtsverbindliche Klauseln oder gerichtsfeste Prüfungen lassen Sie die finale Fassung von einem deutschen Anwalt prüfen.
+Rechtliche & dokumentarische Formulierungen (zur direkten Übernahme)
+A. TOM (Art. 32) — Prozessbeschreibung (vollständig) "Vorbehaltlich gesetzlicher Aufbewahrungsfristen gelten folgende Regeln zur Datenlöschung:
+Standardfrist: Personenbezogene Projektdaten werden 12 Monate nach dem offiziellen Abschluss der Verarbeitung (Projektabschluss) zur Löschprüfung vorgesehen.
+Review‑Phase: 1 Monat vor Ablauf der 12‑Monats‑Frist (d.h. nach 11 Monaten) erzeugt das System einen Löschvorschlag für das betroffene Projekt. Dieser Vorschlag wird im Admin‑Bereich unter 'Compliance / Löschvorschläge' gelistet und zuständige Administratoren werden per E‑Mail und In‑App‑Benachrichtigung informiert.
+Prüfungsfrist: Verantwortliche Admins haben 14 Tage Zeit, um die Löschung zu bestätigen, auszusetzen, als Ausnahme zu kennzeichnen (Exempt) oder den Kunden zu kontaktieren. Jede Aktion wird auditiert.
+Automatikfolge: Bleibt innerhalb der 14‑Tages‑Frist keine manuelle Entscheidung, wird automatisch ein Soft‑Delete ausgelöst. 30 Tage nach Soft‑Delete erfolgt die endgültige physische Löschung (Hard‑Delete) einschließlich Entfernung aus primären Speichern und Kennzeichnung in Backup‑Indizes zwecks Rückstellung bis zur endgültigen Löschung.
+Ausnahmen: Steuerlich relevante Daten (z. B. Rechnungen) unterliegen abweichenden gesetzlichen Aufbewahrungsfristen (z. B. 10 Jahre) und werden nicht automatisch gelöscht; sie sind in der VVT markiert.
+Dokumentation: Alle Schritte (Vorschlag, Benachrichtigung, Entscheidungen, Soft‑Delete, Hard‑Delete, Kommunikation) werden in einem manipulationsgeschützten Audit‑Log erfasst."
+B. Datenschutzerklärung (Transparenz für Betroffene) "Projektdaten werden in der Regel 12 Monate nach Abschluss gelöscht. Einen Monat vor Ablauf werden die zur Löschung vorgesehenen Daten intern geprüft; betroffene Kunden können vorab kontaktiert werden, um eine Verlängerung oder Sicherung zu veranlassen. Ausgenommen sind gesetzlich aufbewahrungspflichtige Unterlagen (z. B. Rechnungen). Nähere Informationen zum Löschprozess finden Sie in unserem Admin‑Bereich unter 'Compliance / Löschprotokolle' (nur für interne Referenz)."
+C. VVT‑Kurzform (Vorlage für jede Verarbeitungstätigkeit / Programm) "Verarbeitungstätigkeit: [Programmname] — Zweck: [Kurz]. Betroffene: [Kunden/Leads]. Kategorien: Name, E‑Mail, Telefon, Projektdaten, Feedback, Logdaten. Rechtsgrundlage: Vertrag (Art.6(1)(b)) / Einwilligung (Art.6(1)(a)) für Tracking. Speicherdauer: Standard: Löschung 12 Monate nach Abschluss; Ausnahmen: steuerliche Dokumente 10 Jahre. TOM: Löschvorschlag 1 Monat vor Fristende; Prüfphase 14 Tage; soft/hard‑delete Ablauf; Audit‑Logs aufbewahrt 12 Monate (Consent‑Logs 5 Jahre). Sub‑Processor: [Liste + DPA‑Link]."
+D. AGB (Kurzpassage) "Der Anbieter speichert Projektdaten für die Dauer der Vertragsdurchführung sowie darüber hinaus für einen Zeitraum von 12 Monaten zur Nachbearbeitung und Service‑Sicherung. Vor endgültiger Löschung wird der Auftraggeber intern zur Prüfung vorgeschlagen; auf Wunsch kann eine Verlängerung vereinbart werden."
+Datenmodell (DB‑Schema-Erweiterungen — generisch)
+Tabelle: projects (oder processing_items / cases / jobs)
+id: UUID (PK)
+name: text
+customer_id: UUID (FK to customers)
+status: enum { active, completed, deletion_review, pending_deletion, deleted, exempt } -- default 'active'
+completed_at: timestamp with time zone (nullable)
+deletion_review_at: timestamp with time zone (nullable) -- when suggestion created
+deletion_review_deadline: timestamp with time zone (nullable) -- deletion_review_at + 14 days
+deleted_at: timestamp with time zone (nullable) -- soft-delete timestamp
+deletion_exemption_reason: text (nullable) -- reason for exempting (e.g., 'tax record')
+deletion_review_by: UUID (user id) nullable -- admin who reviewed
+created_at, updated_at, etc.
+Neue Tabelle: deletion_proposals
+id: UUID (PK)
+project_id: UUID (FK)
+suggested_on: timestamp
+review_deadline: timestamp
+notified: boolean (default false)
+auto_advance: boolean (default false) -- set true after reminder period
+status: enum { open, confirmed, postponed, exempt, auto_advanced }
+created_by: UUID (nullable) -- system or user id
+note: text (nullable)
+Audit‑Tabelle: audit_log
+id: UUID
+record_type: text (e.g. project)
+record_id: UUID
+action: text (e.g. deletion_proposal_created, deletion_confirmed, soft_delete, hard_delete, deletion_postponed, deletion_exempted, customer_contacted)
+performed_by: text (system / user:<id>)
+timestamp: timestamptz
+metadata: jsonb (reason, filenames, email_id, backup_ids)
+Consent‑Log (falls nicht vorhanden)
+id, user_id, consent_id, categories (json), action (given/revoked), timestamp, ip_anonymized, user_agent (optional)
+Scheduler / Jobs — vollständige Logik und Pseudocode
+Architektur: Implementieren Sie 4 Scheduler‑Jobs (täglich oder stündlich je nach Bedarf):
+job A: create_deletion_proposals (trigger bei 11 Monaten)
+job B: send_reminders_and_advance (Reminders + auto_advance flag)
+job C: perform_soft_deletes (Soft deletion)
+job D: perform_hard_deletes (physische Löschung)
+Allgemeine Prinzipien:
+Alle Jobs laufen in Transaktionen mit idempotenten Update/SELECT‑RETURNING‑Logiken.
+Jede Änderung erzeugt Audit‑Eintrag.
+E‑Mail‑Sendeversuche sind robust (Retry, Logging).
+Fehler/Exceptions führen zu Alarmierung an Security/DevOps.
+A) Job A — create_deletion_proposals (täglich) Zweck: Findet abgeschlossene Projekte, die 11 Monate alt sind, erstellt Vorschläge und benachrichtigt Admins.
+SQL‑Pseudocode:
+WITH candidates AS (
+  SELECT p.id, p.customer_id, p.completed_at
+  FROM projects p
+  WHERE p.status = 'completed'
+    AND p.completed_at <= now() - interval '11 months'
+    AND p.deletion_review_at IS NULL
+    AND p.deletion_exemption_reason IS NULL
+)
+INSERT INTO deletion_proposals (project_id, suggested_on, review_deadline, notified, status, created_by)
+SELECT id, now(), now() + interval '14 days', false, 'open', 'system'
+FROM candidates
+RETURNING project_id;
+Für jede zurückgegebene project_id:
+UPDATE projects SET status='deletion_review', deletion_review_at=now(), deletion_review_deadline=now()+interval '14 days' WHERE id = project_id;
+Audit‑Log: action='deletion_proposal_created', metadata={project_id, completed_at}
+Sende Benachrichtigung an zuständige Admins (siehe Benachrichtigungstext weiter unten).
+B) Job B — send_reminders_and_advance (täglich) Zweck: Sendet Reminders an Admins; falls deadline überschritten und keine Aktion, setzt auto_advance.
+Pseudocode:
+SELECT proposals WHERE status='open' AND review_deadline <= now() - interval '0 days' AND auto_advance=false
+Für jede:
+Sende Reminder E‑Mail & In‑App
+Setze a flag reminder_sent=true, increment retry_count
+Wenn review_deadline + 14 days noch nicht vorbei? (optional mehrere Reminders)
+Wenn review_deadline + X (z. B. 14 days) und noch immer status='open':
+Set auto_advance=true, status='auto_advanced'
+Audit‑Log action='deletion_proposal_auto_advanced'
+C) Job C — perform_soft_deletes (täglich) Zweck: Setzt deleted_at und entzieht Zugriffsrechte bei Projekten, die zur Löschung freigegeben sind.
+SQL‑Pseudocode:
+WITH to_soft_delete AS (
+  SELECT p.id FROM projects p
+  WHERE p.status IN ('deletion_review','pending_deletion','auto_advanced')
+    AND p.deleted_at IS NULL
+    AND (p.deletion_review_at <= now() - interval '14 days' OR (exists in deletion_proposals with auto_advance = true))
+)
+UPDATE projects
+SET deleted_at = now(),
+    status = 'deleted'
+WHERE id IN (SELECT id FROM to_soft_delete)
+RETURNING id;
+Für jede aktualisierte Zeile:
+Revoke tokens, disable public links, remove download access, rename files to non‑public path or move to archive bucket.
+Insert audit_log action='soft_delete' performed_by='system' metadata:{project_id}
+Mark related deletion_proposal.status='confirmed' or 'auto_advanced' appropriately.
+D) Job D — perform_hard_deletes (täglich) Zweck: Physische Löschung 30 Tage nach Soft‑Delete.
+SQL‑Pseudocode:
+WITH to_hard_delete AS (
+  SELECT id FROM projects
+  WHERE deleted_at IS NOT NULL
+    AND deleted_at <= now() - interval '30 days'
+    AND status = 'deleted'
+    AND deletion_exemption_reason IS NULL
+)
+-- capture ids for audit
+SELECT id FROM to_hard_delete;
+-- For each id:
+  -- Delete related files from object storage (presigned urls invalidated)
+  -- Delete related records: feedback, notes, logs, tokens
+  -- DELETE FROM projects WHERE id = <id>
+  -- INSERT INTO audit_log(action='hard_delete', performed_by='system', metadata={project_id})
+Wichtig: Hartes Löschen muss in Transaktion geschehen, aber externe Storage‑Deletes sind oft outside DB transaction — verwenden Sie two‑phase approach: mark for deletion, delete files, then remove DB row, with retries if file deletion fails. Log failures and alert.
+Fehlerbehandlung:
+Bei Fehlern, mark failed_deletion_attempts +1, retry up to N times, wenn weiterhin fehlschlägt → mark project for manual investigation and notify Admins.
+Admin‑UI / UX‑Spezifikation (ausführlich)
+Ziele: Ein übersichtliches, zugriffssicheres Interface für Löschvorschläge und Belegverwaltung.
+A) Menüstruktur (Admin only)
+Menüpunkt: Compliance
+Unterpunkt: Löschvorschläge
+Unterpunkt: Löschprotokolle (Audit)
+Unterpunkt: Compliance / Belege (DPA, Zertifikate, Reports)
+Unterpunkt: Backup‑Status
+B) Löschvorschläge Seite (Liste) Spalten:
+Project Name | Customer Name | Completed At | Suggested On | Review Deadline | Status | Actions
+Filter:
+By status (open, auto_advanced, confirmed, postponed, exempt)
+By completed_at range
+By customer
+Aktionen pro Eintrag (Buttons):
+Bestätigen (Delete now) — führt Soft‑Delete sofort aus (sets deleted_at=now()). Modal: "Bestätigen Sie die Löschung? (Hinweis: 30 Tage später erfolgt endgültige Löschung.)" Button protokolliert admin.
+Aussetzen / Postpone — Modal: Auswahl Gründe + Verlängerungsfrist (z. B. +30/60/90 Tage). Setzt deletion_review_at=NULL or sets new review_deadline and status='postponed' and records deletion_review_by and reason.
+Exempt — Modal: Pflichtfeld 'Begründung' (z. B. steuerlich, vertraglich). Status set to 'exempt' and project exempted; never auto‑deleted. Requires two‑person approval if hochkritisch (optional).
+Kunde kontaktieren — öffnet E‑Mail‑Composer mit Vorlagen; sendet und protokolliert email_id and response.
+Anzeigen (Details) — zeigt project metadata, linked VVT, DPA references, prior audit entries.
+Bulk‑Actions:
+Multi‑select projects → Create bulk deletion proposals / Confirm / Postpone / Export CSV
+C) Löschprotokolle (Audit)
+Suchbare Liste aller audit_log Einträge mit Exportfunktion (CSV/PDF).
+Möglichkeit, Audit‑Einträge zu filtern (action, project_id, performed_by, timeframe).
+D) Compliance / Belege (Button / Seite)
+Grid/List of documents:
+DPA PDFs (download), associated service, date, version
+SOC/ISO certs (download)
+Consent Test Artifacts (.har, screenshots)
+Backup logs
+PenTest reports
+VVT entries
+Funktionen:
+Upload new Beleg (restricted to roles)
+Version history per document (upload with version notes)
+Download / Export ZIP
+Audit of accesses (who downloaded what)
+UI: Each document shows metadata and linked projects or processing activities.
+E) Rechte & Rollen
+Rollen: superadmin, compliance_admin, project_manager, support, auditor (read‑only)
+Nur compliance_admin & superadmin dürfen Exempt/Hard Delete/Upload Belege durchführen.
+project_manager darf Confirm/Postpone/Contact Customer for projects they manage.
+Access to Compliance / Belege is logged (who accessed what).
+E‑Mail / Kommunikationsvorlagen (vollständig und anpassbar)
+A) Admin Benachrichtigung — initial Betreff: Löschvorschlag: Projekt “[PROJECT_NAME]” – Prüfung erforderlich
+Inhalt: "Hallo [ADMIN_NAME],
+Projekt “[PROJECT_NAME]” (Kunde: [CUSTOMER_NAME]) wurde am [COMPLETED_AT] abgeschlossen und ist für die automatische Löschung in 1 Monat vorgesehen. Bitte prüfen Sie den Vorschlag bis spätestens [REVIEW_DEADLINE]. Aktionen: Bestätigen | Aussetzen | Kunde kontaktieren | Exempt.
+Link: [Admin‑Löschvorschläge]
+Viele Grüße, System"
+B) Admin Reminder (falls keine Aktion) Betreff: Erinnerung: Löschvorschlag: “[PROJECT_NAME]” – Frist läuft aus
+Inhalt ähnlich, drückt Dringlichkeit aus.
+C) Kunden‑Erinnerung (optional, wenn 'Contact Customer' gewählt oder automatische) Betreff: Erinnerung: Ihr Projekt “[PROJECT_NAME]” — geplante Datenlöschung
+Inhalt: "Sehr geehrte/r [CUSTOMER_NAME],
+Ihr Projekt “[PROJECT_NAME]” wurde am [COMPLETED_AT] abgeschlossen. Gemäß unserer Datenhaltungspraxis werden projektrelevante Daten 12 Monate nach Abschluss gelöscht. Wir möchten Ihnen die Möglichkeit geben, eine Verlängerung oder Sicherung zu vereinbaren. Bitte antworten Sie innerhalb von 14 Tagen, wenn Sie eine Verlängerung wünschen.
+Beste Grüße, [Firma / Kontakt]"
+D) Audit-/Export‑E-Mail (bei Prüfungen) Betreff: Compliance‑Export: Löschvorschläge & Audit‑Log (Zeitraum: [FROM] — [TO])
+Inhalt: "Anbei das ZIP mit Löschvorschlägen und Audit‑Log für den Prüfzeitraum."
+Audit‑Logging / Nachweisregeln (detailliert)
+Jeder Schritt muss nachvollziehbar gespeichert werden. Anforderungen:
+Unveränderlichkeit: Audit‑Logs sollten append‑only sein. Nutzen Sie Datenbank‑Constraints + write‑once Speicher oder speichern Sie Hash + Signatur pro Batch für Integritätsprüfung.
+Inhalt eines Audit‑Eintrags: audit_id, record_type, record_id, action, performed_by, timestamp (UTC), ip_address (optional), metadata(json).
+Aufbewahrungsfristen: audit_logs (Löschvorgänge) mindestens 12 Monate; consent_logs 5 Jahre (oder länger, wenn empfohlen), backup logs 12 Monate, Belege (DPA, SOC, PenTest) mindestens 5 Jahre (oder solange der Sub‑Processor aktiv ist).
+Zugriffssicherung: Nur Compliance‑Rollen dürfen Audit‑Logs löschen (grundsätzlich nicht zulassen). Access to logs must be recorded (who viewed/downloaded).
+Export: CSV/PDF/ZIP export option with explicit reason and audit record for export action.
+Beispiel Audit‑Entry JSON metadata: { "project_name": "Website‑Redesign", "customer_name": "ACME GmbH", "reason": "Retention policy 12 months", "backup_ids": ["bck_20260201_01"], "email_id": "mail_1234" }
+Backup, Retention, RTO/RPO (konkret)
+A) Backup Policy (konkret)
+Full backups: weekly (kept 12 months)
+Incremental backups: daily (kept 30 days)
+Transactional logs (WAL): 7 days retention for quick recovery
+Object Storage (user files/images): lifecycle rule — move to cold storage after 30 days, delete after 12 months unless exempt
+Backups must be encrypted (AES‑256) at rest and in transit.
+B) Retention Implementation for deletions
+When a project is hard‑deleted from DB and files removed from primary storage, mark backup entries that include that data for retention purge at next eligible snapshot older than 12 months. Document backup IDs and scheduled purge dates.
+C) RTO/RPO (empfohlen, anpassbar)
+RTO (Recovery Time Objective): Critical systems: ≤ 4 hours; Non‑critical: ≤ 24 hours.
+RPO (Recovery Point Objective): ≤ 1 hour (if possible).
+Bei Unterschreitung der technischen Möglichkeiten: dokumentieren Sie realistische Werte in TOM.
+D) Restore Tests
+Quarterly restore test: restore a backup to staging and verify data integrity. Document test plan and results as PenTest/Restore_Report in Compliance/Belege.
+KI‑Übermittlung, Pseudonymisierung und Haftungsschutz (genau)
+Ziel: Minimieren, dokumentieren und rechtlich absichern, welche Daten an KI‑Dienste gehen.
+A) Policy: Was darf übermittelt werden
+Standardvorgehen: Keine direkten, identifizierenden Kontaktdaten (Name, E‑Mail, Telefonnummer) werden standardmäßig an externe KI‑APIs übermittelt. Stattdessen:
+Replace personal identifiers with placeholders: [NAME], [EMAIL], [PHONE]
+Übermittle nur die projektrelevanten, nicht persönlich identifizierenden Informationen (z. B. Produktdetails, Anforderungen, Bildbeschreibungen ohne Personenbezug), sofern möglich.
+Ausnahme: Wenn p e r s o n e n b e z o g e n e Daten zwingend nötig sind (z. B. personalisierte Texte oder TTS mit Kundenstimme), dann:
+Holen Sie vorab ausdrücklich die Einwilligung des Betroffenen ein (art.6(1)(a) DSGVO) oder stützen die Übermittlung auf vertragliche Notwendigkeit (Art.6(1)(b)).
+Dokumentieren Sie Zweck, Umfang, DPA/AVV des KI‑Providers und speichern Sie Einwilligung als Consent‑Log.
+B) Technische Pseudonymisierungsroutine (Server‑Side Middleware)
+Implementieren Sie ein Middleware‑Modul, das vor jedem API‑Call an KI‑Anbieter:
+Scannt den Payload auf potenzielle PII (Name, E‑Mail, Telefonnummer, Adressen, Personennamen in Text). Verwenden Sie Regex + Named‑Entity‑Recognition (NER) zur Unterstützung.
+Ersetzt erkannte PII durch Platzhalter und fügt eine mapping entry in a local map for recovery if needed (mapping stored encrypted and only accessible to compliance_admin or via explicit authorized procedure).
+Fügt metadata hinzu: origin_project_id, pseudonymization_version, replaced_fields_count.
+Loggt the action in audit_log: action='ki_payload_pseudonymized', metadata includes detected_fields, provider, timestamp.
+Beispiel: Input prompt: "Kontakt: Max Mustermann, max@example.com, möchte Feature X."
+After pseudonymization: "Kontakt: [NAME], [EMAIL], möchte Feature X."
+mapping stored (encrypted): {project_id, placeholder_map: {"[NAME]":"Max Mustermann", "[EMAIL]":"max@example.com"}, stored_by, timestamp} — mapping only used for recovery and must be access‑controlled and logged.
+C) DPA / AVV / Transfers
+For each KI provider, maintain DPA/AVV PDF with date accepted and list transfer mechanism (EU‑US Data Privacy Framework, SCCs). Store these in Compliance/Belege.
+If a provider has no adequate safeguards, do not transmit PII. Document due diligence decision.
+D) Retention & Mapping
+Mapping entries that allow re‑identification (for cases where you need to reinsert original PII) are sensitive: store them encrypted (AES‑256), only accessible to compliance_admin, and delete them together with the project mapping during the project deletion process. Mapping retention must follow same deletion policy (12 months plus 30 days for the final purge).
+E) KI‑Output Review
+All KI‑generated outputs that enthalten (or might contain) third‑party rights (images, likenesses, trademarks) must pass a Legal/Quality check before publication. Document reviewer, date, result in audit_log.
+F) Customer Consent & Documentation
+If customers supply PII to be used in KI (e.g. for voice cloning), capture explicit consent with scope/timeframe and store this in Consent‑Log (signed or recorded) plus link in project VVT.
+G) Example pseudocode for middleware (simplified)
+function sendToKI(provider, payload, project_id):
+detected = detectPII(payload)
+if detected.nonEmpty:
+if providerAllowsPII && projectConsentExists(project_id):
+proceed (log)
+else:
+pseudonymizedPayload, mapping = pseudonymize(payload)
+storeMappingEncrypted(mapping)
+proceed with pseudonymizedPayload
+else:
+proceed with payload
+log audit entry (provider, project_id, detectedFields, mapping_id if any)
+Compliance‑Nachweise & Admin‑Bereich („Compliance / Belege“ Button) — detailliert
+A) Anforderungen an den Admin‑Bereich
+Sichtbar im Admin‑Dashboard als Menüpunkt "Compliance / Belege" (nur für berechtigte Rollen).
+Übersichtstafel mit Kacheln: DPAs, Zertifikate, Consent‑Tests, Backups, PenTests, VVTs, Audit‑Logs, Löschvorschläge.
+Download, Versionsverlauf, Upload (restricted), Link to associated project(s).
+Bulk Export: select multiple Belege → Export ZIP with manifest.json (list of files + metadata + hashes).
+B) Metadaten pro Beleg
+Filename, type, provider, upload_date, uploaded_by, version, expiration_date (if any), linked_projects (array), notes.
+C) Zugriff & Protokollierung
+Jeder Download/View/Upload in audit_log with reason field optional. Exports require reason and generate separte audit entry.
+D) UI Button & UX
+Place the "Compliance / Belege" button in top‑level Admin menu, show badge with pending items (e.g., pending deletion proposals count).
+Inside, show search, filters, and each doc an action menu: View, Download, Versions, Link to project, Add note.
+E) Export manifest example (manifest.json) { "exported_by": "admin:1234", "exported_on": "2026-02-27T10:00:00Z", "files": [ { "filename": "DPA_OpenAI_20260201_v1.pdf", "hash": "sha256:...", "linked_projects": ["proj-1","proj-2"]}, ... ] }
+Tests, Validierung, und Prüfnachweise (konkret)
+A) Consent block test (zu dokumentieren)
+Steps:
+Open browser in Incognito / Private mode.
+Visit site without accepting cookies.
+Open Network tab, filter for typical tracking hosts (google-analytics.com, facebook.net, pixel.facebook.com, connect.facebook.net).
+Take screenshot and export HAR file.
+Save as CONSENT_TEST_NoConsent_[YYYYMMDD].har and PNG in /compliance/consent_tests/.
+Expected: No requests to tracking domains; only essential server calls.
+B) Deletion workflow test (manual)
+Create a test project, set completed_at to now() - 11 months.
+Run create_deletion_proposals job.
+Verify: proposal created, project moved to deletion_review, admin notified.
+Admin: postpone → verify project back to completed or extended.
+Simulate no action → after 14 days run soft_delete job → verify project.deleted_at set, tokens revoked.
+After 30 days run hard_delete job → verify project removed from DB, files removed, backup marked for purge.
+Collect logs/screenshots for storing in Compliance/Belege.
+C) Pseudonymization test
+Create payload with obvious PII and send through middleware.
+Verify mapping stored encrypted, pseudonymized payload sent to KI provider (in test env), and audit entry created.
+Store evidence: mapping_encrypted_example (not containing plaintext), audit entry, provider request logs.
+D) Backup & Restore test
+Trigger restore from backup to staging.
+Verify data integrity and confirm RTO/RPO goals (document actual time).
+Save Restore_Report with times, steps, issues.
+E) PenTest / Vuln Scan
+Run an automated scan (e.g., OWASP ZAP) or third‑party Pentest annually. Store report in /compliance/pen_tests/.
+Ausnahmen & Sonderfälle (rechtlich relevant)
+A) Steuerliche / gesetzliche Aufbewahrung
+Wenn Dokumente steuerrechtlicher Natur sind (Rechnungen, etc.), markieren Sie diese im DB als 'exempt' with reason 'tax' and the system must never auto‑delete them. Include in VVT and in project metadata.
+B) Rechtsansprüche / Gerichtsverfahren
+If a legal hold is required (e.g., litigation, investigation), add a 'legal_hold' flag to project that prevents deletion until the hold is released. All legal holds must be recorded (who imposed, reason, expiry).
+C) Customer requests to retain longer
+Allow manual retention extension via UI with audit trail, optionally linked to an agreement/fee. Store the new retention_end_date in project metadata and VVT.
+D) Immediate customer deletion request
+If a customer requests immediate erasure and there are no overriding legal obligations, run immediate soft_delete (and hard_delete after 30 days). Log consent and actions.
+Minimaler Implementierungsplan & Prioritäten (Timeline & Verantwortlichkeiten)
+Phase 1 (0–7 Tage) — Kerninfrastruktur
+Datenmodell erweitern (status fields, deletion_proposals, audit_log). (Dev)
+Implement create_deletion_proposals job and soft_delete/hard_delete jobs basic flow (Dev)
+Add 'Compliance / Löschvorschläge' UI page with list and basic actions (PM & Dev)
+Implement audit_log writes for job actions (Dev)
+Upload initial DPA/AVV/SOC PDFs in Compliance folder (Ops/Legal)
+Phase 2 (7–21 Tage) — Funktionen & Hardening
+Implement email notifications and reminders (Dev)
+Implement postpone/exempt flows and legal_hold handling (Dev + Legal)
+Implement file deletion and backup marking procedures (Ops)
+Implement pseudonymization middleware for KI calls (Dev)
+Implement access controls and MFA for admin roles (Ops/Dev)
+Phase 3 (21–45 Tage) — Tests & Nachweise
+Execute Consent Block Tests, Deletion Workflow Tests, Pseudonymization Tests (QA)
+Run Restore Test and document (Ops)
+Finalize TOM text and VVT entries; publish in Admin Compliance area (Legal/PM)
+Conduct PenTest or at least automated vulnerability scan (Security)
+Phase 4 (laufend)
+Quarterly audit of processes, annual PenTest, rolling reviews of DPA/AVV status.
+Keep Compliance folder updated.
+Verantwortlichkeiten (Beispiel)
+Data Controller / Verantwortlicher: Geschäftsführung (contact email)
+Compliance Admin: Name / Role (Zugriff auf Compliance UI)
+Security Lead: technisch verantwortlich für backups, encryption, PII detection.
+DevOps: implementiert schedulers, backups, restores.
+Legal: prüft DPA/AVV, legal_hold, exemptions.
+Exportierbare Artefakte & Beispielcode (Kurzbeispiele)
+A) SQL Snippets (Postgres) — Soft / Hard delete (see earlier, slightly expanded)
+-- Soft-delete candidates (example)
+UPDATE projects
+SET deleted_at = now(), status = 'deleted'
+WHERE status IN ('deletion_review','auto_advanced')
+  AND deleted_at IS NULL
+  AND (deletion_review_at <= now() - interval '14 days' OR EXISTS (
+     SELECT 1 FROM deletion_proposals dp WHERE dp.project_id = projects.id AND dp.auto_advance = true
+  ))
+RETURNING id;
+B) Node.js Cron example (pseudocode)
+const cron = require('node-cron');
+const db = require('./db');
+const mailer = require('./mailer');
+const audit = require('./audit');
+
+// daily at 02:00
+cron.schedule('0 2 * * *', async () => {
+  try {
+    // create proposals
+    const candidates = await db.query(`
+      SELECT id FROM projects
+      WHERE status='completed' AND completed_at <= now() - interval '11 months' AND deletion_review_at IS NULL AND deletion_exemption_reason IS NULL
+    `);
+    for(const row of candidates.rows) {
+      await db.query('BEGIN');
+      await db.query(`INSERT INTO deletion_proposals(project_id, suggested_on, review_deadline, notified, status, created_by) VALUES ($1, now(), now() + interval '14 days', false, 'open', 'system')`, [row.id]);
+      await db.query(`UPDATE projects SET status='deletion_review', deletion_review_at=now(), deletion_review_deadline=now()+interval '14 days' WHERE id=$1`, [row.id]);
+      await audit.log({record_type: 'project', record_id: row.id, action: 'deletion_proposal_created', performed_by: 'system', metadata:{}});
+      // notify admins
+      await mailer.notifyAdmins(`Löschvorschlag Projekt ${row.id}`, /* body */);
+      await db.query('COMMIT');
+    }
+  } catch (err) {
+    await db.query('ROLLBACK');
+    console.error('Error in create proposals job', err);
+    // alert ops
+  }
+});
+C) Pseudonymization middleware (simplified)
+async function pseudonymizeAndSend(provider, payload, projectId) {
+  const detected = detectPII(payload); // returns array of fields
+  let mappingId = null;
+  let payloadToSend = payload;
+  if (detected.length) {
+    payloadToSend = replacePIIWithPlaceholders(payload, detected);
+    mappingId = await storeMappingEncrypted(projectId, detected);
+    await audit.log({record_type:'project', record_id: projectId, action:'ki_payload_pseudonymized', performed_by:'system', metadata:{detected, mappingId}});
+  }
+  const resp = await callProviderAPI(provider, payloadToSend);
+  return {resp, mappingId};
+}
+Checkliste (kompakt, zur Umsetzung & Prüfung)
+Vor Implementation:
+ TOM‑Text ergänzt mit Review‑Workflow (1 Monat Vorschlag, 14 Tage Frist)
+ Datenschutzerklärung & VVT angepasst (12 Monate Regel + Hinweis Review)
+Technisch:
+ DB‑Schema erweitert (projects.status, deletion_proposals, audit_log)
+ Scheduler Jobs implementiert (A–D)
+ Admin‑UI: Löschvorschläge + Aktionen + Compliance / Belege Button
+ Audit‑Log implementiert (append‑only)
+ Backup‑Retention konfiguriert (12 Monate)
+ Pseudonymization middleware für KI implementiert
+ MFA + Admin‑RBAC eingerichtet
+Tests & Nachweise:
+ Consent‑Block Test (HAR + Screenshot)
+ Deletion Workflow Test (documented)
+ KI Pseudonymization Test (documented)
+ Backup Restore Test (documented)
+ PenTest / Vulnerability Scan (report saved)
+Belege im Admin:
+ DPA / AVV PDFs (links + upload)
+ SOC / ISO certificates
+ Consent tests (.har, screenshots)
+ Backup logs & restore reports
+ PenTest reports
+ VVT entries (one per program)
+ Audit logs for deletion actions
+Beispieltexte, die Sie direkt in TOM/VVT/Datenschutzerklärung einfügen können
+A) TOM‑Paragraph (copy/paste) "Vor der endgültigen Löschung personenbezogener Projektdaten wird ein Löschvorschlag 1 Monat vor Ablauf der Löschfrist generiert; zuständige Administratoren werden informiert und haben 14 Tage Zeit zur Entscheidung (Bestätigung / Aussetzung / Exempt). Erfolgt keine Reaktion, wird ein Soft‑Delete durchgeführt; 30 Tage später erfolgt die endgültige Löschung. Ausnahmen (z. B. steuerliche Unterlagen) sind dokumentpflichtig und werden nicht automatisch gelöscht."
+B) Datenschutzerklärung‑Zeile "Projektdaten werden in der Regel 12 Monate nach Abschluss des Projekts gelöscht. Einen Monat vor Ablauf erfolgt eine interne Prüfung; Sie können auf Anfrage eine Verlängerung vereinbaren."
+C) Admin‑Info beim Button 'Compliance / Belege' "Hier finden Sie alle relevanten Compliance‑Dokumente (DPAs, Zertifikate, Consent‑Tests, Backup‑Logs, PenTests, VVTs). Nur berechtigte Benutzer haben Zugriff; jede Aktion wird protokolliert."
+Häufige Fragen & Antworten (FAQ intern)
+Q: Was passiert, wenn ein Admin die Löschung verzögert?
+A: Admin kann Postpone/Exempt wählen; jede Entscheidung wird auditiert. Bei Exempt muss ein Grund angegeben werden. Exempted projects werden nicht automatisch gelöscht.
+Q: Kann ein Kunde die Löschung erzwingen?
+A: Ja — sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen, setzt das System auf sofortige Löschung (soft) nach Kundenanfrage um. Dokumentieren und beantworten Sie Anfragen innerhalb der gesetzlichen Frist (1 Monat).
+Q: Was passiert, wenn KI‑Provider personenbezogene Daten benötigen?
+A: Das System pseudonymisiert PII per Default. Echte PII wird nur mit ausdrücklicher Einwilligung oder rechtlicher Grundlage übermittelt.

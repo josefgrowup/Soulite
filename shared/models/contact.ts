@@ -34,6 +34,12 @@ export const contactSubmissions = pgTable("contact_submissions", {
   message: text("message"),
   notes: text("notes"),
   status: varchar("status", { length: 50 }).default("neu").notNull(),
+  deletionStatus: varchar("deletion_status", { length: 30 }).default("active"),
+  completedAt: timestamp("completed_at"),
+  deletionReviewAt: timestamp("deletion_review_at"),
+  deletionReviewDeadline: timestamp("deletion_review_deadline"),
+  deletedAt: timestamp("deleted_at"),
+  deletionExemptionReason: text("deletion_exemption_reason"),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 

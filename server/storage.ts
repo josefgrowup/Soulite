@@ -1,12 +1,16 @@
 import {
   analyticsEvents, cookieConsents, contactSubmissions, todos,
+  deletionProposals, auditLogs, complianceDocuments,
   type InsertAnalyticsEvent, type AnalyticsEvent,
   type InsertCookieConsent, type CookieConsent,
   type InsertContactSubmission, type ContactSubmission,
   type InsertTodo, type Todo,
+  type InsertDeletionProposal, type DeletionProposal,
+  type InsertAuditLog, type AuditLog,
+  type InsertComplianceDocument, type ComplianceDocument,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql, gte, and, count, asc } from "drizzle-orm";
+import { eq, desc, sql, gte, and, count, asc, lte, isNull, isNotNull, inArray } from "drizzle-orm";
 
 export interface IStorage {
   trackEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
@@ -24,6 +28,21 @@ export interface IStorage {
   createTodo(todo: InsertTodo): Promise<Todo>;
   updateTodo(id: number, data: Partial<InsertTodo>): Promise<Todo>;
   deleteTodo(id: number): Promise<void>;
+  createAuditLog(entry: InsertAuditLog): Promise<AuditLog>;
+  getAuditLogs(limit?: number): Promise<AuditLog[]>;
+  getDeletionProposals(): Promise<(DeletionProposal & { contactName?: string; contactEmail?: string })[]>;
+  createDeletionProposal(proposal: InsertDeletionProposal): Promise<DeletionProposal>;
+  updateDeletionProposal(id: number, data: Partial<DeletionProposal>): Promise<DeletionProposal>;
+  getComplianceDocuments(): Promise<ComplianceDocument[]>;
+  createComplianceDocument(doc: InsertComplianceDocument): Promise<ComplianceDocument>;
+  deleteComplianceDocument(id: number): Promise<void>;
+  markContactCompleted(id: number): Promise<ContactSubmission>;
+  softDeleteContact(id: number): Promise<ContactSubmission>;
+  hardDeleteContact(id: number): Promise<void>;
+  exemptContact(id: number, reason: string): Promise<ContactSubmission>;
+  getCandidatesForDeletionReview(): Promise<ContactSubmission[]>;
+  getContactsForSoftDelete(): Promise<ContactSubmission[]>;
+  getContactsForHardDelete(): Promise<ContactSubmission[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -48,7 +67,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getContactSubmissions(): Promise<ContactSubmission[]> {
-    return db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+    return db.select().from(contactSubmissions)
+      .where(isNull(contactSubmissions.deletedAt))
+      .orderBy(desc(contactSubmissions.createdAt));
   }
 
   async getBasicStats(): Promise<any> {
@@ -197,8 +218,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateContactStatus(id: number, status: string): Promise<ContactSubmission> {
+    const updates: Record<string, any> = { status };
+    if (status === "erfolgreich" || status === "abgelehnt") {
+      updates.completedAt = new Date();
+      updates.deletionStatus = "completed";
+    }
     const [result] = await db.update(contactSubmissions)
-      .set({ status })
+      .set(updates)
       .where(eq(contactSubmissions.id, id))
       .returning();
     return result;
@@ -235,6 +261,122 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTodo(id: number): Promise<void> {
     await db.delete(todos).where(eq(todos.id, id));
+  }
+
+  async createAuditLog(entry: InsertAuditLog): Promise<AuditLog> {
+    const [result] = await db.insert(auditLogs).values(entry).returning();
+    return result;
+  }
+
+  async getAuditLogs(limit = 200): Promise<AuditLog[]> {
+    return db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(limit);
+  }
+
+  async getDeletionProposals(): Promise<(DeletionProposal & { contactName?: string; contactEmail?: string })[]> {
+    const proposals = await db.select().from(deletionProposals).orderBy(desc(deletionProposals.createdAt));
+    const enriched = [];
+    for (const p of proposals) {
+      const [contact] = await db.select({ name: contactSubmissions.name, email: contactSubmissions.email })
+        .from(contactSubmissions).where(eq(contactSubmissions.id, p.contactId)).limit(1);
+      enriched.push({ ...p, contactName: contact?.name, contactEmail: contact?.email });
+    }
+    return enriched;
+  }
+
+  async createDeletionProposal(proposal: InsertDeletionProposal): Promise<DeletionProposal> {
+    const [result] = await db.insert(deletionProposals).values(proposal).returning();
+    return result;
+  }
+
+  async updateDeletionProposal(id: number, data: Partial<DeletionProposal>): Promise<DeletionProposal> {
+    const [result] = await db.update(deletionProposals)
+      .set(data)
+      .where(eq(deletionProposals.id, id))
+      .returning();
+    return result;
+  }
+
+  async getComplianceDocuments(): Promise<ComplianceDocument[]> {
+    return db.select().from(complianceDocuments).orderBy(desc(complianceDocuments.createdAt));
+  }
+
+  async createComplianceDocument(doc: InsertComplianceDocument): Promise<ComplianceDocument> {
+    const [result] = await db.insert(complianceDocuments).values(doc).returning();
+    return result;
+  }
+
+  async deleteComplianceDocument(id: number): Promise<void> {
+    await db.delete(complianceDocuments).where(eq(complianceDocuments.id, id));
+  }
+
+  async markContactCompleted(id: number): Promise<ContactSubmission> {
+    const [result] = await db.update(contactSubmissions)
+      .set({ completedAt: new Date(), deletionStatus: "completed" })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return result;
+  }
+
+  async softDeleteContact(id: number): Promise<ContactSubmission> {
+    const [result] = await db.update(contactSubmissions)
+      .set({ deletedAt: new Date(), deletionStatus: "deleted" })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return result;
+  }
+
+  async hardDeleteContact(id: number): Promise<void> {
+    await db.delete(contactSubmissions).where(eq(contactSubmissions.id, id));
+  }
+
+  async exemptContact(id: number, reason: string): Promise<ContactSubmission> {
+    const [result] = await db.update(contactSubmissions)
+      .set({
+        deletionStatus: "exempt",
+        deletionExemptionReason: reason,
+        deletionReviewAt: null,
+        deletionReviewDeadline: null,
+      })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return result;
+  }
+
+  async getCandidatesForDeletionReview(): Promise<ContactSubmission[]> {
+    const elevenMonthsAgo = new Date();
+    elevenMonthsAgo.setMonth(elevenMonthsAgo.getMonth() - 11);
+    return db.select().from(contactSubmissions)
+      .where(and(
+        eq(contactSubmissions.deletionStatus, "completed"),
+        isNotNull(contactSubmissions.completedAt),
+        lte(contactSubmissions.completedAt, elevenMonthsAgo),
+        isNull(contactSubmissions.deletionReviewAt),
+        isNull(contactSubmissions.deletionExemptionReason),
+      ));
+  }
+
+  async getContactsForSoftDelete(): Promise<ContactSubmission[]> {
+    const fourteenDaysAgo = new Date();
+    fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
+    return db.select().from(contactSubmissions)
+      .where(and(
+        inArray(contactSubmissions.deletionStatus, ["deletion_review", "pending_deletion"]),
+        isNull(contactSubmissions.deletedAt),
+        isNotNull(contactSubmissions.deletionReviewAt),
+        lte(contactSubmissions.deletionReviewAt, fourteenDaysAgo),
+      ));
+  }
+
+  async getContactsForHardDelete(): Promise<ContactSubmission[]> {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    return db.select().from(contactSubmissions)
+      .where(and(
+        eq(contactSubmissions.deletionStatus, "deleted"),
+        isNotNull(contactSubmissions.deletedAt),
+        lte(contactSubmissions.deletedAt, thirtyDaysAgo),
+        isNull(contactSubmissions.deletionExemptionReason),
+      ));
   }
 }
 

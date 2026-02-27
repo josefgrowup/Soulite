@@ -27,8 +27,18 @@ Performance-Marketing Agentur-Website (One-Pager) mit Admin-Dashboard und Analyt
 - `sessions` – Express sessions (connect-pg-simple)
 - `analytics_events` – All tracked events
 - `cookie_consents` – DSGVO consent records
-- `contact_submissions` – Contact form entries with lead status tracking
+- `contact_submissions` – Contact form entries with lead status tracking + deletion workflow fields
 - `todos` – Admin to-do list items with priority and completion
+- `deletion_proposals` – DSGVO Art. 17 deletion review workflow (open → confirmed/postponed/exempt)
+- `audit_logs` – Append-only compliance audit trail (Art. 5 Abs. 2 DSGVO)
+- `compliance_documents` – DPAs, certificates, consent tests, VVTs
+
+## Compliance System
+- **Deletion Workflow**: Completed contacts → 11 months → deletion_review → 14 days admin review → soft delete → 30 days → hard delete
+- **KI Pseudonymization**: Regex PII detection (email/phone/IBAN) before OpenAI calls, audit-logged
+- **Compliance Scheduler**: Daily cron (server/compliance-scheduler.ts) creates proposals, soft/hard deletes
+- **Audit Log**: All deletion/compliance actions logged immutably
+- **Admin UI**: Löschvorschläge (confirm/postpone/exempt), Audit-Log (searchable), Belege (CRUD), TOM-Dokumentation
 
 ## Design System
 - Font: Inter (sans), Playfair Display (serif)

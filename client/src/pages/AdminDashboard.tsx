@@ -7,6 +7,7 @@ import LeadKanban from "@/components/LeadKanban";
 import TodoList from "@/components/TodoList";
 import { LogOut, BarChart3, Kanban, ListTodo, ArrowLeft, Shield } from "lucide-react";
 import TomDokumentation from "@/components/TomDokumentation";
+import CompliancePanel from "@/components/CompliancePanel";
 
 export default function AdminDashboard() {
   const { user, isLoading, logout } = useAuth();
@@ -77,7 +78,12 @@ export default function AdminDashboard() {
             <AnalyticsPanel />
           </TabsContent>
           <TabsContent value="datenschutz">
-            <TomDokumentation />
+            <div className="space-y-8">
+              <CompliancePanel />
+              <div className="border-t border-border pt-8">
+                <TomDokumentation />
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </main>
