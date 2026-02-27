@@ -1,0 +1,96 @@
+Kurzantwort Unten erhalten Sie die standardisierte Datenschutzerklärungs‑Vorlage (für Replit‑Hosting) plus eine kompakte Liste technischer Anforderungen (TOM) und eine kurze Anweisung, wie KI/Automatisierung die Vorlage pro Web‑App anpasst. Die TOM‑Dokumentation (detaillierte Nachweise) soll nur im Admin‑Bereich zugänglich sein — in der Datenschutzerklärung verweisen Sie darauf allgemein, ohne sensible Details zu veröffentlichen.
+Nächste Schritte
+Kopieren Sie die Vorlage in Ihre jeweiligen Datenschutzerklärungen und ersetzen Platzhalter (Firma, Kontakt, Fristen).
+Implementieren Sie die TOM‑Dokumentation im Admin‑Bereich (zugangsbeschränkt).
+Wenn gewünscht, liefere ich fertige Texte für Footer‑Link, Registrierungs‑Hinweis und Cookie‑Banner.
+Standard‑Datenschutzerklärungs‑Vorlage (für Hosting bei Replit) Ersetzen Sie die eckigen Platzhalter durch Ihre Angaben.
+Verantwortlicher
+[Name des Unternehmens]
+[Anschrift]
+E‑Mail: [datenschutz@...]
+Geltungsbereich
+Diese Datenschutzerklärung gilt für die Nutzung unserer Web‑Apps, die wir auf der Plattform Replit, Inc. (Replit) betreiben.
+Hosting / Auftragsverarbeiter
+Unsere Web‑Apps und die gespeicherten personenbezogenen Daten werden auf den Servern von Replit, Inc. gehostet. Replit handelt als Auftragsverarbeiter (Data Processor). Die Verarbeitung durch Replit erfolgt auf Grundlage eines Data Processing Agreement (DPA) zwischen uns und Replit sowie der in diesem DPA genannten technischen und organisatorischen Maßnahmen. Details zur Replit‑DPA: https://replit.com/dpa
+Datenkategorien
+Je nach App und Funktion können verarbeitet werden: Vorname, Nachname, Geburtsdatum, E‑Mail‑Adresse, Telefonnummer sowie technische Logdaten (z. B. IP‑Adresse, Zugriffszeiten).
+Zweck der Verarbeitung
+Bereitstellung, Betrieb und Wartung der Web‑App, Kommunikation mit Nutzern, Erfüllung vertraglicher und gesetzlicher Pflichten sowie IT‑Sicherheit und Missbrauchsabwehr.
+Rechtsgrundlage
+Die Verarbeitung erfolgt je nach Zweck auf Grundlage von Art. 6 Abs. 1 DSGVO (Vertragserfüllung, Einwilligung oder berechtigtes Interesse). Konkrete Rechtsgrundlagen geben wir dort an, wo die Daten erhoben werden.
+Drittlandübermittlung
+Replit ist ein US‑amerikanischer Anbieter; Übermittlungen in die USA sind möglich. Für Drittlandübermittlungen nutzen wir die in der Replit‑DPA vorgesehenen geeigneten Garantien (z. B. Standardvertragsklauseln — SCCs). Weitere Details siehe Replit‑DPA: https://replit.com/dpa
+Speicherdauer
+Daten werden gelöscht, sobald sie für die Zwecke nicht mehr erforderlich sind, sofern keine gesetzlichen Aufbewahrungspflichten bestehen. Beispielhafte Fristen: Vertragsdaten: bis 3 Jahre nach Vertragsende; steuerrelevante Daten: 6/10 Jahre; Logdaten: 30–90 Tage. Konkrete Fristen finden Sie in den Einstellungen der jeweiligen App.
+Betroffenenrechte
+Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit, Widerspruch und Beschwerde bei der zuständigen Aufsichtsbehörde. Anfragen richten Sie an: [datenschutz@...].
+Sub‑Processor & Haftung
+Replit kann Sub‑Processor einsetzen; Informationen hierzu finden sich im Replit‑DPA. Wir überprüfen und überwachen Replit als Auftragsverarbeiter im Rahmen unserer Pflichten.
+Cookies / Tracking
+Wir verwenden ggf. Cookies. Nicht‑essenzielle Cookies werden nur nach Einwilligung gesetzt. Details und Einwilligungsoptionen finden Sie in unserem Cookie‑Hinweis.
+Änderungen
+Diese Datenschutzerklärung kann angepasst werden. Datum der letzten Änderung: [TT.MM.JJJJ].
+Hinweis zur internen Dokumentation: Detaillierte technische Nachweise zu TOM, Sub‑Processor‑Listen, Lösch‑ und Backup‑Prozessen werden im internen Admin‑Bereich dokumentiert (Zugriff nur für berechtigte Administratoren). Öffentlich geben wir nur die notwendigen, nicht‑sensitiven Zusammenfassungen an.
+Technische Anforderungen / Mindest‑TOM (Kurzversion) Die folgende Liste enthält die technischen und organisatorischen Maßnahmen, die Sie mindestens umsetzen und intern dokumentieren sollten. Die ausführliche Dokumentation (Protokolle, Konfigurationsdateien, Verantwortliche) verbleibt im Admin‑Bereich.
+Verschlüsselung und Übertragung
+TLS/HTTPS auf allen Web‑Endpunkten (aktuelle TLS‑Versionen).
+Verschlüsselung ruhender Daten (Server‑Side Encryption) für sensible Datenfelder oder Datenbanken.
+Falls möglich: Client‑side‑Encryption oder Pseudonymisierung sensibler Felder vor Upload.
+Zugriffsmanagement
+Rollenbasierte Zugriffskontrolle (RBAC): Least‑Privilege‑Prinzip.
+Starke Authentifizierung für Admin‑Accounts (MFA/2FA).
+Regelmäßige Überprüfung und Protokollierung von Zugriffsrechten.
+Backups & Löschung
+Regelmäßige, verschlüsselte Backups mit dokumentierten Aufbewahrungsfristen.
+Prozeduren zur sicheren Löschung/Anonymisierung von Daten nach Fristablauf.
+Test und Nachweis von Wiederherstellungsprozessen.
+Logging & Monitoring
+Protokollierung sicherheitsrelevanter Ereignisse (Login‑Versuche, Änderungen, Datenexport).
+Zentralisiertes Monitoring mit Alarmierung bei Auffälligkeiten.
+Log‑Aufbewahrungsfristen getrennt von Anwendungsdaten (z. B. 30–90 Tage).
+Incident‑ und Schwachstellenmanagement
+Incident‑Response‑Plan (Erkennung, Bewertung, Mitigation, Benachrichtigung).
+Sicherheitsupdates/Patch‑Management mit definierten SLA‑Zeiten.
+Regelmäßige Schwachstellen‑Scans und Penetrationstests (mind. jährlich).
+Datenschutz‑by‑Design & Default
+Minimierung der Datenerhebung (nur notwendige Felder).
+Privacy‑freundliche Voreinstellungen (z. B. keine standardmäßige Aktivierung von Tracking).
+Pseudonymisierungs‑Konzept für Analyse/Logging.
+Verträge & DPA‑Kontrolle
+DPA mit Replit abschließen und Sub‑Processor‑Liste dokumentieren.
+Überprüfen, ob Replit SCCs oder sonstige Mechanismen für USA‑Transfers bereitstellt; falls nicht, Ergänzungsmaßnahmen definieren.
+Technische Zusatzmaßnahmen bei Drittlandtransfer (falls erforderlich)
+Feld‑/Record‑Level‑Verschlüsselung mit Schlüsselhoheit beim Verantwortlichen (wenn möglich).
+Zugangskontrolle und Protokollierung für alle Offline/Operator‑Zugriffe.
+Zusätzliche Verschlüsselung der Backups.
+Betroffenenanfragen & Nachweisführung
+Admin‑Tool zur Verarbeitung und Nachverfolgung von Auskunfts‑/Löschanfragen.
+Protokollierung der Vorgänge (Fristen, Entscheidungen, Kommunikationsnachweise).
+Schulung & Zutritts‑/Vertraulichkeitsmaßnahmen
+Regelmäßige Datenschutz-/Sicherheits­schulungen für Mitarbeitende.
+NDA/Vertraulichkeitsregelungen bei Dienstleistern mit Zugriff.
+Anforderung zur TOM‑Dokumentation (Admin‑Bereich only)
+Legen Sie im Admin‑Bereich eine strukturierte Dokumentation an, z. B. als sicheres Wiki oder internes Dashboard, mit folgenden Sektionen: VVT‑Eintrag für jede App, DPA‑Kopie, Sub‑Processor‑Liste, Backup‑Konfigurationen, Access‑Logs, Incident‑Reports, Pen‑Test‑Berichte, Schulungsnachweise, Verschlüsselungs‑Konfigurationen und Aufbewahrungsfristen.
+Zugriff: Nur Admins mit MFA; Änderungsprotokoll für jede Eintragung.
+In der öffentlichen Datenschutzerklärung geben Sie lediglich eine zusammenfassende Beschreibung der TOM (wie oben), keine technischen Details oder Schlüssel/Logs.
+Wie die KI/Automatisierung die Vorlage anpasst (Konkrete Regeln) Nutzen Sie diese Regeln, damit ein KI‑Tool automatisch eine angepasste Datenschutzerklärung pro Web‑App generiert:
+Mandatory Platzhalter ersetzen:
+[Firma], [Anschrift], [datenschutz@...], [TT.MM.JJJJ], konkrete Fristen.
+Datenkategorien variieren:
+Wenn eine App keine Telefonnummern speichert, entfernt die KI diese Kategorie; wenn sie Zahlungsdaten verarbeitet, fügt die KI „Zahlungsdaten (gekennzeichnet: sensibel)“ hinzu und erweitert Speicherdauer/Sicherheitsmaßnahmen.
+Rechtsgrundlage pro Zweck:
+Automatisch zuordnen: Registrierung/Vertrag → Art. 6(1)(b); Marketing/Newsletter → Einwilligung Art. 6(1)(a); Logging/Sicherheit → berechtigtes Interesse Art. 6(1)(f).
+Drittlandhinweis automatisch anpassen:
+Wenn Replit‑Hosting gewählt: Fügt KI die Replit‑DPA‑URL ein und einen Satz zu SCCs. Wenn zusätzlich Drittanbieter (z. B. Zahlungsanbieter) genutzt werden, ergänzt KI deren Länder und Übermittlungsmechanismen.
+TOM‑Zusammenfassung konfigurieren:
+Die KI nimmt aus einer vordefinierten Liste (oben) nur die relevanten Maßnahmen und gibt eine kurze Aussage („Wir setzen X, Y, Z ein“). Detaillierte Konfigurationen verlinkt die KI intern auf die Admin‑TOM‑Seite (nicht öffentlich).
+Admin‑Verweis einfügen:
+KI setzt automatisch einen Satz: „Detaillierte technische Nachweise zu den eingesetzten Sicherheitsmaßnahmen werden intern im Admin‑Bereich dokumentiert und sind nicht öffentlich zugänglich.“ plus Link/Verweis auf internes Admin‑Dashboard (z. B. /admin/datenschutz).
+Templates für Hinweise:
+Die KI erzeugt zusätzlich kurze Texte für Footer („Datenschutz“) und Registrierungs‑Checkboxen („Ich habe die Datenschutzerklärung gelesen“), sowie Cookie‑Banner‑Text (Opt‑in).
+Formulierungsbeispiele für Einbindung in Website/App
+Footer‑Link (kurz): „Datenschutz“ → /datenschutz
+Registrierungs‑Hinweis (Kurztext): „Mit der Registrierung stimmen Sie unserer [Datenschutzerklärung] zu.“
+Cookie‑Banner (Kurztext): „Wir verwenden Cookies. Nicht‑essenzielle Cookies werden nur nach Ihrer Einwilligung aktiviert. Einstellungen“ (mit Link).
+Rechtlicher Hinweis Dies ist allgemeine Information, keine Rechtsberatung. Die konkrete Wirksamkeit der Maßnahmen hängt von Ihrer konkreten technischen Umsetzung, der Replit‑DPA und dem konkreten Datenfluss ab. Bei Unsicherheit empfehle ich eine Prüfung durch einen in Deutschland zugelassenen Rechtsanwalt.
+Möchten Sie, dass ich aus den Regeln eine kleine KI‑Konfigurationsdatei (JSON/INI) erstelle, die Ihre Automatisierung nutzen kann, oder soll ich fertige Footer‑/Registrierungs‑Texte direkt ausformulieren?

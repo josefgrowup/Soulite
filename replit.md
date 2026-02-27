@@ -11,15 +11,15 @@ Performance-Marketing Agentur-Website (One-Pager) mit Admin-Dashboard und Analyt
 
 ## Pages
 - `/` – Landing Page (One-Pager with 12 sections)
-- `/admin` – Protected Admin Dashboard (Lead Kanban, To-dos, Analytics)
-- `/impressum` – Legal page
-- `/datenschutz` – Privacy policy
+- `/admin` – Protected Admin Dashboard (Lead Kanban, To-dos, Analytics, TOM-Dokumentation)
+- `/impressum` – Legal page (§ 5 TMG)
+- `/datenschutz` – DSGVO-konforme Datenschutzerklärung (Replit-Hosting, DPA, TOM)
 
 ## Key Features
 - **Landing Page**: Hero, Social Proof, Problems, Trust Stats, Comparison Table, System, Services, 12 Hebels Grid, Results (Shopify Charts), Offers (3 Cards), FAQ (Accordion), Contact Form, Footer
 - **Secret Admin Login**: Triple-click on Footer logo opens hidden login modal (custom username/password)
 - **Analytics Tool**: Full event tracking (page views, clicks, scroll depth, section views, form analytics, rage clicks, session data), DSGVO-compliant cookie consent with granular opt-in/opt-out, proper listener cleanup on revocation, widerruf via footer link
-- **Admin Dashboard**: Lead Kanban (6 columns: Neu, Kontaktiert, Nicht erreicht, Wiedervorlage, Abgelehnt, Erfolgreich – Drag & Drop), To-do-Liste (Prioritäten: Hoch/Normal/Niedrig), Analytics (KPIs, Trends, AI-Analyse mit GPT-5.2)
+- **Admin Dashboard**: Lead Kanban (6 columns: Neu, Kontaktiert, Nicht erreicht, Wiedervorlage, Abgelehnt, Erfolgreich – Drag & Drop), To-do-Liste (Prioritäten: Hoch/Normal/Niedrig), Analytics (KPIs, Trends, AI-Analyse mit GPT-5.2), TOM-Dokumentation (Art. 32 DSGVO, nur Admin-Zugang)
 - **Contact Form**: Name, Email, Company, Website, Phone, Usage, Message, DSGVO checkbox + success animation + E-Mail-Benachrichtigung via IONOS SMTP
 - **E-Mail**: Nodemailer mit IONOS SMTP (smtp.ionos.de:587, TLS) – info@soulite-consulting.de
 

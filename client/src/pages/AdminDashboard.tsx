@@ -5,7 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AnalyticsPanel from "@/components/AnalyticsPanel";
 import LeadKanban from "@/components/LeadKanban";
 import TodoList from "@/components/TodoList";
-import { LogOut, BarChart3, Kanban, ListTodo, ArrowLeft } from "lucide-react";
+import { LogOut, BarChart3, Kanban, ListTodo, ArrowLeft, Shield } from "lucide-react";
+import TomDokumentation from "@/components/TomDokumentation";
 
 export default function AdminDashboard() {
   const { user, isLoading, logout } = useAuth();
@@ -61,6 +62,10 @@ export default function AdminDashboard() {
               <BarChart3 className="h-4 w-4 mr-2" />
               Analytics
             </TabsTrigger>
+            <TabsTrigger value="datenschutz" data-testid="tab-dashboard-datenschutz">
+              <Shield className="h-4 w-4 mr-2" />
+              Datenschutz
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="leads">
             <LeadKanban />
@@ -70,6 +75,9 @@ export default function AdminDashboard() {
           </TabsContent>
           <TabsContent value="analytics">
             <AnalyticsPanel />
+          </TabsContent>
+          <TabsContent value="datenschutz">
+            <TomDokumentation />
           </TabsContent>
         </Tabs>
       </main>

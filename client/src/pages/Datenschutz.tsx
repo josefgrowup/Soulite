@@ -17,7 +17,7 @@ export default function Datenschutz() {
       <main className="max-w-[800px] mx-auto px-4 md:px-6 py-12">
         <div className="prose prose-sm max-w-none text-foreground">
           <h2>Datenschutzerklärung</h2>
-          <p className="text-muted-foreground text-xs">Stand: 26.02.2026</p>
+          <p className="text-muted-foreground text-xs">Letzte Änderung: 27.02.2026</p>
 
           <h3>1. Verantwortlicher</h3>
           <p>
@@ -29,215 +29,281 @@ export default function Datenschutz() {
             Vertreten durch die Gesellschafter: Denis Tielmann und Alexander Ogorodnikov
           </p>
 
-          <h3>2. Übersicht der Verarbeitungen</h3>
+          <h3>2. Geltungsbereich</h3>
           <p>
-            Die nachfolgende Übersicht fasst die Arten der verarbeiteten Daten und die Zwecke ihrer Verarbeitung zusammen
-            und verweist auf die betroffenen Personen.
-          </p>
-          <p><strong>Arten der verarbeiteten Daten:</strong></p>
-          <ul>
-            <li>Bestandsdaten (z.B. Namen, Adressen)</li>
-            <li>Kontaktdaten (z.B. E-Mail, Telefonnummern)</li>
-            <li>Inhaltsdaten (z.B. Eingaben in Formularen)</li>
-            <li>Nutzungsdaten (z.B. besuchte Seiten, Verweildauer, Klickverhalten)</li>
-            <li>Meta-/Kommunikationsdaten (z.B. Geräte-Informationen, IP-Adressen – nur anonymisiert)</li>
-          </ul>
-          <p><strong>Kategorien betroffener Personen:</strong></p>
-          <ul>
-            <li>Besucher und Nutzer der Website</li>
-            <li>Interessenten und Geschäftspartner</li>
-          </ul>
-
-          <h3>3. Maßgebliche Rechtsgrundlagen</h3>
-          <p>
-            Im Folgenden erhalten Sie eine Übersicht der Rechtsgrundlagen der DSGVO, auf deren Basis wir
-            personenbezogene Daten verarbeiten:
-          </p>
-          <ul>
-            <li><strong>Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)</strong> – Die betroffene Person hat ihre Einwilligung
-              in die Verarbeitung der sie betreffenden personenbezogenen Daten für einen oder mehrere bestimmte Zwecke gegeben.
-              Dies betrifft insbesondere das Setzen von Analytics- und Marketing-Cookies.</li>
-            <li><strong>Vertragserfüllung und vorvertragliche Anfragen (Art. 6 Abs. 1 lit. b DSGVO)</strong> – Die Verarbeitung
-              ist für die Erfüllung eines Vertrags oder zur Durchführung vorvertraglicher Maßnahmen erforderlich.
-              Dies betrifft die Bearbeitung von Kontaktanfragen.</li>
-            <li><strong>Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO)</strong> – Die Verarbeitung ist zur Wahrung
-              der berechtigten Interessen des Verantwortlichen erforderlich, sofern nicht die Interessen oder Grundrechte
-              der betroffenen Person überwiegen. Dies betrifft den technisch notwendigen Betrieb der Website.</li>
-          </ul>
-
-          <h3>4. Sicherheitsmaßnahmen</h3>
-          <p>
-            Wir treffen nach Maßgabe der gesetzlichen Vorgaben unter Berücksichtigung des Stands der Technik,
-            der Implementierungskosten und der Art, des Umfangs, der Umstände und der Zwecke der Verarbeitung
-            sowie der unterschiedlichen Eintrittswahrscheinlichkeiten und des Ausmaßes der Bedrohung der Rechte
-            und Freiheiten natürlicher Personen geeignete technische und organisatorische Maßnahmen, um ein dem
-            Risiko angemessenes Schutzniveau zu gewährleisten.
-          </p>
-          <p>
-            Zu den Maßnahmen gehören insbesondere die Sicherung der Vertraulichkeit, Integrität und Verfügbarkeit
-            von Daten durch Kontrolle des physischen und elektronischen Zugangs zu den Daten als auch des sie
-            betreffenden Zugriffs, der Eingabe, der Weitergabe, der Sicherung der Verfügbarkeit und ihrer Trennung.
-            Die gesamte Kommunikation zwischen Ihrem Browser und unserem Server erfolgt SSL/TLS-verschlüsselt (HTTPS).
+            Diese Datenschutzerklärung gilt für die Nutzung unserer Web-App, die wir auf der Plattform
+            Replit, Inc. (Replit) betreiben, sowie für alle damit verbundenen Dienste und Kommunikationswege.
           </p>
 
-          <h3>5. Bereitstellung des Onlineangebotes und Webhosting</h3>
+          <h3>3. Hosting / Auftragsverarbeiter</h3>
           <p>
-            Wir verarbeiten die Daten der Nutzer, um ihnen unsere Online-Dienste zur Verfügung stellen zu können.
-            Zu diesem Zweck verarbeiten wir die IP-Adresse des Nutzers, die notwendig ist, um die Inhalte und
-            Funktionen unserer Online-Dienste an den Browser bzw. das Endgerät der Nutzer zu übermitteln.
+            Unsere Web-App und die gespeicherten personenbezogenen Daten werden auf den Servern von
+            Replit, Inc., 702 Marshall St, Redwood City, CA 94063, USA, gehostet. Replit handelt als
+            Auftragsverarbeiter (Data Processor). Die Verarbeitung durch Replit erfolgt auf Grundlage
+            eines Data Processing Agreement (DPA) zwischen uns und Replit sowie der in diesem DPA
+            genannten technischen und organisatorischen Maßnahmen.
           </p>
           <p>
-            <strong>Verarbeitete Datenarten:</strong> Nutzungsdaten, Meta-/Kommunikationsdaten.<br />
-            <strong>Betroffene Personen:</strong> Nutzer der Website.<br />
-            <strong>Rechtsgrundlage:</strong> Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO).<br />
-            <strong>Speicherdauer:</strong> Server-Logfiles werden nach maximal 30 Tagen gelöscht.
-          </p>
-
-          <h3>6. Kontaktformular und Kontaktaufnahme</h3>
-          <p>
-            Bei der Kontaktaufnahme mit uns über das Kontaktformular werden die Angaben des Nutzers zur Bearbeitung
-            der Kontaktanfrage und deren Abwicklung gemäß Art. 6 Abs. 1 lit. b DSGVO verarbeitet.
-          </p>
-          <p><strong>Verarbeitete Daten:</strong></p>
-          <ul>
-            <li>Name (Pflichtfeld)</li>
-            <li>E-Mail-Adresse (Pflichtfeld)</li>
-            <li>Telefonnummer (Pflichtfeld)</li>
-            <li>Unternehmen (optional)</li>
-            <li>Website (optional)</li>
-            <li>Geplante Nutzung (optional)</li>
-            <li>Nachricht (optional)</li>
-          </ul>
-          <p>
-            <strong>Zweck der Verarbeitung:</strong> Bearbeitung und Beantwortung Ihrer Anfrage, Anbahnung
-            einer Geschäftsbeziehung.<br />
-            <strong>Rechtsgrundlage:</strong> Vertragserfüllung/vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO),
-            Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) durch aktives Absenden des Formulars mit Bestätigung der
-            Datenschutzerklärung.<br />
-            <strong>Speicherdauer:</strong> Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes
-            ihrer Erhebung nicht mehr erforderlich sind. Für personenbezogene Daten aus der Eingabemaske des
-            Kontaktformulars ist dies dann der Fall, wenn die jeweilige Konversation mit dem Nutzer beendet ist
-            und keine gesetzlichen Aufbewahrungspflichten bestehen.<br />
-            <strong>E-Mail-Bestätigung:</strong> Nach Absenden des Kontaktformulars erhalten Sie eine automatische
-            Bestätigungs-E-Mail an die angegebene E-Mail-Adresse. Der Versand erfolgt über unseren E-Mail-Server
-            (IONOS, smtp.ionos.de). Die E-Mail enthält eine Zusammenfassung Ihrer eingegebenen Daten.
+            Details zur Replit-DPA:{" "}
+            <a href="https://replit.com/dpa" target="_blank" rel="noopener noreferrer" className="text-primary">
+              https://replit.com/dpa
+            </a>
           </p>
 
-          <h3>7. Cookies und Einwilligungsmanagement</h3>
-          <p>
-            Wir setzen Cookies und vergleichbare Technologien ein, um unsere Website bereitzustellen und zu verbessern.
-            Cookies sind kleine Textdateien, die auf Ihrem Endgerät gespeichert werden.
-          </p>
-          <h4>7.1 Notwendige Cookies</h4>
-          <p>
-            Technisch notwendige Cookies werden ohne Ihre Einwilligung gesetzt, da sie für den ordnungsgemäßen
-            Betrieb der Website unerlässlich sind. Hierzu gehört der Session-Cookie für die Verwaltung
-            Ihrer Sitzung (z.B. für den Admin-Bereich).
-          </p>
+          <h3>4. Datenkategorien</h3>
+          <p>Je nach Funktion können folgende Daten verarbeitet werden:</p>
           <ul>
-            <li><strong>Name:</strong> connect.sid</li>
-            <li><strong>Zweck:</strong> Session-Verwaltung</li>
-            <li><strong>Speicherdauer:</strong> 7 Tage</li>
-            <li><strong>Rechtsgrundlage:</strong> Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO)</li>
+            <li>Bestandsdaten: Vorname, Nachname, Unternehmen</li>
+            <li>Kontaktdaten: E-Mail-Adresse, Telefonnummer</li>
+            <li>Inhaltsdaten: Eingaben in Formularen (Nachricht, Website-URL, geplante Nutzung)</li>
+            <li>Nutzungsdaten: besuchte Seiten, Verweildauer, Klickverhalten, Scroll-Tiefe (nur bei Einwilligung, anonymisiert)</li>
+            <li>Technische Logdaten: IP-Adresse (nur in Server-Logs, nicht in Analytics), Zugriffszeiten, Browser-Typ, Gerätetyp</li>
           </ul>
-          <h4>7.2 Analytics-Cookies</h4>
+
+          <h3>5. Zweck der Verarbeitung</h3>
           <p>
-            Analytics-Cookies werden <strong>ausschließlich nach Ihrer ausdrücklichen Einwilligung</strong> über
-            unser Cookie-Banner gesetzt. Ohne Ihre Einwilligung findet keinerlei Tracking statt.
+            Bereitstellung, Betrieb und Wartung der Web-App; Bearbeitung von Kontaktanfragen und Anbahnung
+            von Geschäftsbeziehungen; Kommunikation mit Nutzern; anonymisierte Analyse des Nutzerverhaltens
+            (nur bei Einwilligung); IT-Sicherheit und Missbrauchsabwehr; Erfüllung gesetzlicher Pflichten.
           </p>
+
+          <h3>6. Rechtsgrundlagen (Art. 6 Abs. 1 DSGVO)</h3>
+          <p>Die Verarbeitung erfolgt je nach Zweck auf folgenden Rechtsgrundlagen:</p>
+          <ul>
+            <li><strong>Art. 6 Abs. 1 lit. a DSGVO (Einwilligung):</strong> Analytics- und Marketing-Cookies
+              werden nur nach expliziter Einwilligung über unser Cookie-Banner gesetzt.</li>
+            <li><strong>Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung):</strong> Verarbeitung von
+              Kontaktformulardaten zur Bearbeitung Ihrer Anfrage und Anbahnung einer Geschäftsbeziehung.</li>
+            <li><strong>Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse):</strong> Technisch notwendige
+              Cookies (Session-Verwaltung), Server-Logfiles, IT-Sicherheit.</li>
+          </ul>
+
+          <h3>7. Kontaktformular</h3>
           <p>
-            Wir verwenden ein <strong>eigenes, selbst gehostetes Analytics-System</strong>. Es werden keine Daten
-            an Drittanbieter übermittelt. Die erhobenen Daten werden anonymisiert und sind keiner einzelnen Person
-            zuordenbar. Es werden keine IP-Adressen gespeichert.
+            Bei der Kontaktaufnahme über unser Kontaktformular werden folgende Daten verarbeitet:
           </p>
-          <p><strong>Folgende Daten werden bei Einwilligung erhoben:</strong></p>
+          <p><strong>Pflichtfelder:</strong></p>
+          <ul>
+            <li>Name</li>
+            <li>E-Mail-Adresse</li>
+            <li>Telefonnummer</li>
+          </ul>
+          <p><strong>Optionale Felder:</strong></p>
+          <ul>
+            <li>Unternehmen</li>
+            <li>Website</li>
+            <li>Geplante Nutzung</li>
+            <li>Nachricht</li>
+          </ul>
+          <p>
+            <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie
+            Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch aktives Absenden mit Bestätigung der Datenschutzerklärung).<br />
+            <strong>Speicherdauer:</strong> Die Daten werden gelöscht, sobald sie für den Zweck der Erhebung
+            nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.<br />
+            <strong>E-Mail-Bestätigung:</strong> Nach Absenden des Formulars erhalten Sie eine automatische
+            Bestätigungs-E-Mail. Der Versand erfolgt über IONOS SE (Deutschland, smtp.ionos.de). IONOS
+            verarbeitet dabei Ihre E-Mail-Adresse zum Zweck der Zustellung. IONOS ist ein deutscher Anbieter
+            mit Servern in der EU.
+          </p>
+
+          <h3>8. Cookies und Einwilligungsmanagement</h3>
+          <p>
+            Wir setzen Cookies und vergleichbare Technologien ein. Cookies sind kleine Textdateien,
+            die auf Ihrem Endgerät gespeichert werden.
+          </p>
+          <h4>8.1 Notwendige Cookies</h4>
+          <p>
+            Technisch notwendige Cookies werden ohne Ihre Einwilligung gesetzt (§ 25 Abs. 2 TDDDG),
+            da sie für den ordnungsgemäßen Betrieb der Website unerlässlich sind.
+          </p>
+          <table className="text-xs">
+            <thead>
+              <tr>
+                <th className="text-left p-2 border-b">Name</th>
+                <th className="text-left p-2 border-b">Zweck</th>
+                <th className="text-left p-2 border-b">Dauer</th>
+                <th className="text-left p-2 border-b">Rechtsgrundlage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="p-2 border-b">connect.sid</td>
+                <td className="p-2 border-b">Session-Verwaltung</td>
+                <td className="p-2 border-b">7 Tage</td>
+                <td className="p-2 border-b">Art. 6 (1) f DSGVO</td>
+              </tr>
+            </tbody>
+          </table>
+          <h4>8.2 Analytics (nur bei Einwilligung)</h4>
+          <p>
+            Wir verwenden ein <strong>eigenes, selbst gehostetes Analytics-System</strong>. Es werden
+            keine Daten an Drittanbieter übermittelt. <strong>Keine IP-Adressen werden gespeichert.</strong>{" "}
+            Die Erhebung erfolgt ausschließlich nach Ihrer ausdrücklichen Einwilligung über unser Cookie-Banner.
+            Unser Analytics-System verwendet keine Cookies, sondern ausschließlich sessionStorage und localStorage
+            im Browser, die nach Schließen des Browsers bzw. bei Widerruf der Einwilligung gelöscht werden.
+          </p>
+          <table className="text-xs">
+            <thead>
+              <tr>
+                <th className="text-left p-2 border-b">Speicher</th>
+                <th className="text-left p-2 border-b">Zweck</th>
+                <th className="text-left p-2 border-b">Dauer</th>
+                <th className="text-left p-2 border-b">Rechtsgrundlage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="p-2 border-b">scs_session_id (sessionStorage)</td>
+                <td className="p-2 border-b">Anonyme Session-Zuordnung</td>
+                <td className="p-2 border-b">Sitzung (max. 30 Min.)</td>
+                <td className="p-2 border-b">Art. 6 (1) a DSGVO</td>
+              </tr>
+              <tr>
+                <td className="p-2 border-b">scs_cookie_consent (localStorage)</td>
+                <td className="p-2 border-b">Speicherung Ihrer Cookie-Einstellungen</td>
+                <td className="p-2 border-b">Bis zum Widerruf</td>
+                <td className="p-2 border-b">Art. 6 (1) f DSGVO</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Erhobene Daten bei Einwilligung:</strong></p>
           <ul>
             <li>Besuchte Seiten und Verweildauer</li>
             <li>Scroll-Tiefe (prozentual)</li>
             <li>Gerätekategorie (Desktop/Tablet/Mobil) und Browser-Typ</li>
             <li>Viewport-Größe</li>
-            <li>Referrer-URL (woher Sie kamen)</li>
-            <li>Klickverhalten (anonymisiert)</li>
-            <li>Formular-Interaktionen (Start, Abschluss – ohne Inhalte)</li>
+            <li>Referrer-URL</li>
+            <li>Anonymisiertes Klickverhalten</li>
+            <li>Formular-Interaktionen (Start/Abschluss, ohne Inhalte)</li>
           </ul>
           <p>
-            <strong>Rechtsgrundlage:</strong> Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).<br />
-            <strong>Speicherdauer:</strong> Die Analytics-Daten werden serverseitig maximal 90 Tage aufbewahrt.<br />
-            <strong>Widerruf:</strong> Sie können Ihre Einwilligung jederzeit widerrufen, indem Sie die
-            Cookie-Einstellungen über den Link in der Fußzeile unserer Website erneut aufrufen und Ihre
-            Auswahl ändern. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt.
+            <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG.<br />
+            <strong>Speicherdauer:</strong> Maximal 90 Tage.<br />
+            <strong>Widerruf:</strong> Jederzeit über „Cookie-Einstellungen" in der Fußzeile. Bei Widerruf
+            werden alle Tracking-Listener sofort entfernt und kein weiteres Tracking durchgeführt.
+            Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt (Art. 7 Abs. 3 DSGVO).
           </p>
-          <h4>7.3 Marketing-Cookies</h4>
+          <h4>8.3 Marketing-Cookies (nur bei Einwilligung)</h4>
           <p>
-            Marketing-Cookies werden <strong>ausschließlich nach Ihrer ausdrücklichen Einwilligung</strong> gesetzt.
             Mit Ihrer Zustimmung in der Kategorie „Marketing" kann das Meta Pixel (Facebook Pixel) geladen werden.
-            Dieses ermöglicht die Analyse der Nutzung unserer Website für Werbezwecke und die Erstellung von
-            Zielgruppen für personalisierte Werbung auf Meta-Plattformen (Facebook, Instagram).
+            Dieses ermöglicht die Analyse der Nutzung unserer Website für Werbezwecke.
           </p>
           <p>
             <strong>Anbieter:</strong> Meta Platforms Ireland Limited, 4 Grand Canal Square, Dublin 2, Irland.<br />
-            <strong>Rechtsgrundlage:</strong> Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).<br />
+            <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG.<br />
             <strong>Datenschutzhinweise von Meta:</strong>{" "}
             <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer" className="text-primary">
               https://www.facebook.com/privacy/policy/
             </a><br />
-            <strong>Widerruf:</strong> Durch Änderung der Cookie-Einstellungen wird das Meta Pixel vollständig
-            entfernt und kein weiteres Tracking durch Meta durchgeführt.
+            <strong>Widerruf:</strong> Durch Änderung der Cookie-Einstellungen wird das Meta Pixel vollständig entfernt.
           </p>
 
-          <h3>8. Ihre Rechte als betroffene Person</h3>
+          <h3>9. Drittlandübermittlung</h3>
           <p>
-            Ihnen stehen als betroffene Person nach der DSGVO verschiedene Rechte zu, die sich insbesondere aus
-            Art. 15 bis 21 DSGVO ergeben:
+            Da unsere Web-App bei Replit, Inc. (USA) gehostet wird, werden Daten in die USA übermittelt.
+            Für diese Übermittlung nutzen wir die in der Replit-DPA vorgesehenen geeigneten Garantien,
+            insbesondere Standardvertragsklauseln (SCCs) gemäß Art. 46 Abs. 2 lit. c DSGVO.
+          </p>
+          <p>
+            Sofern Sie der Nutzung von Marketing-Cookies (Meta Pixel) zustimmen, können Daten zusätzlich
+            an Meta Platforms Inc. in den USA übermittelt werden. Die Übermittlung erfolgt auf Grundlage
+            des EU-US Data Privacy Framework (Angemessenheitsbeschluss der EU-Kommission gemäß Art. 45 DSGVO).
+          </p>
+          <p>
+            Details zur Replit-DPA und den eingesetzten Garantien:{" "}
+            <a href="https://replit.com/dpa" target="_blank" rel="noopener noreferrer" className="text-primary">
+              https://replit.com/dpa
+            </a>
+          </p>
+
+          <h3>10. Sub-Processor</h3>
+          <p>
+            Replit kann Sub-Processor einsetzen; Informationen hierzu finden sich im Replit-DPA.
+            Wir überprüfen und überwachen Replit als Auftragsverarbeiter im Rahmen unserer Pflichten.
+            Weitere von uns eingesetzte Dienstleister:
           </p>
           <ul>
-            <li><strong>Auskunftsrecht (Art. 15 DSGVO):</strong> Sie haben das Recht, eine Bestätigung darüber zu
-              verlangen, ob betreffende Daten verarbeitet werden und auf Auskunft über diese Daten sowie auf weitere
-              Informationen und Kopie der Daten.</li>
-            <li><strong>Recht auf Berichtigung (Art. 16 DSGVO):</strong> Sie haben das Recht, die Vervollständigung
-              der Sie betreffenden Daten oder die Berichtigung unrichtiger Daten zu verlangen.</li>
-            <li><strong>Recht auf Löschung (Art. 17 DSGVO):</strong> Sie haben das Recht zu verlangen, dass
-              betreffende Daten unverzüglich gelöscht werden, bzw. alternativ eine Einschränkung der Verarbeitung
-              der Daten zu verlangen.</li>
-            <li><strong>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO):</strong> Sie haben das Recht,
-              die Einschränkung der Verarbeitung Ihrer Daten zu verlangen.</li>
-            <li><strong>Recht auf Datenübertragbarkeit (Art. 20 DSGVO):</strong> Sie haben das Recht, die Sie
-              betreffenden Daten in einem strukturierten, gängigen und maschinenlesbaren Format zu erhalten.</li>
-            <li><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Sie haben das Recht, aus Gründen, die sich
-              aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung der Sie betreffenden Daten
-              Widerspruch einzulegen.</li>
-            <li><strong>Recht auf Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO):</strong> Sie haben das
-              Recht, erteilte Einwilligungen jederzeit zu widerrufen. Dies hat zur Folge, dass wir die Datenverarbeitung,
-              die auf dieser Einwilligung beruhte, für die Zukunft nicht mehr fortführen.</li>
-            <li><strong>Beschwerderecht bei einer Aufsichtsbehörde (Art. 77 DSGVO):</strong> Unbeschadet eines
-              anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs steht Ihnen das Recht auf
-              Beschwerde bei einer Aufsichtsbehörde zu. Zuständige Aufsichtsbehörde ist die Landesbeauftragte
-              für Datenschutz und Informationsfreiheit Nordrhein-Westfalen, Postfach 20 04 44, 40102 Düsseldorf,
-              E-Mail: poststelle@ldi.nrw.de.</li>
+            <li><strong>IONOS SE</strong> (Deutschland) – E-Mail-Versand über SMTP. Server in der EU, DSGVO-konform.</li>
           </ul>
 
-          <h3>9. Datenübermittlung in Drittländer</h3>
+          <h3>11. Speicherdauer</h3>
           <p>
-            Eine Übermittlung personenbezogener Daten in Drittländer (außerhalb der EU/des EWR) findet grundsätzlich
-            nicht statt. Sofern Sie der Nutzung von Marketing-Cookies (Meta Pixel) zustimmen, können Daten an
-            Meta Platforms Inc. in den USA übermittelt werden. Die Übermittlung erfolgt auf Grundlage des
-            EU-US Data Privacy Framework (Angemessenheitsbeschluss der EU-Kommission gemäß Art. 45 DSGVO).
+            Daten werden gelöscht, sobald sie für die Zwecke nicht mehr erforderlich sind, sofern keine
+            gesetzlichen Aufbewahrungspflichten bestehen. Beispielhafte Fristen:
+          </p>
+          <ul>
+            <li><strong>Kontaktdaten:</strong> bis 3 Jahre nach Abschluss der Konversation (§ 195 BGB Verjährungsfrist)</li>
+            <li><strong>Steuerrelevante Daten:</strong> 6 bzw. 10 Jahre (§ 147 AO, § 257 HGB)</li>
+            <li><strong>Server-Logdaten:</strong> maximal 30 Tage</li>
+            <li><strong>Analytics-Daten:</strong> maximal 90 Tage</li>
+            <li><strong>Cookie-Einwilligungen:</strong> 12 Monate (Nachweis gemäß Art. 7 Abs. 1 DSGVO)</li>
+          </ul>
+
+          <h3>12. Ihre Rechte als betroffene Person</h3>
+          <p>
+            Ihnen stehen als betroffene Person nach der DSGVO verschiedene Rechte zu:
+          </p>
+          <ul>
+            <li><strong>Auskunftsrecht (Art. 15 DSGVO):</strong> Bestätigung über Verarbeitung und Auskunft über gespeicherte Daten.</li>
+            <li><strong>Recht auf Berichtigung (Art. 16 DSGVO):</strong> Korrektur unrichtiger Daten.</li>
+            <li><strong>Recht auf Löschung (Art. 17 DSGVO):</strong> Unverzügliche Löschung, soweit keine Aufbewahrungspflichten bestehen.</li>
+            <li><strong>Recht auf Einschränkung (Art. 18 DSGVO):</strong> Einschränkung der Verarbeitung unter bestimmten Voraussetzungen.</li>
+            <li><strong>Recht auf Datenübertragbarkeit (Art. 20 DSGVO):</strong> Erhalt Ihrer Daten in einem strukturierten, maschinenlesbaren Format.</li>
+            <li><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Widerspruch gegen Verarbeitung auf Basis berechtigter Interessen.</li>
+            <li><strong>Recht auf Widerruf (Art. 7 Abs. 3 DSGVO):</strong> Jederzeit widerrufbare Einwilligung für die Zukunft.</li>
+            <li><strong>Beschwerderecht (Art. 77 DSGVO):</strong> Beschwerde bei der zuständigen Aufsichtsbehörde.</li>
+          </ul>
+          <p>
+            Anfragen richten Sie an: <a href="mailto:info@soulite.net" className="text-primary">info@soulite.net</a>
+          </p>
+          <p>
+            <strong>Zuständige Aufsichtsbehörde:</strong><br />
+            Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen<br />
+            Postfach 20 04 44, 40102 Düsseldorf<br />
+            E-Mail: poststelle@ldi.nrw.de
           </p>
 
-          <h3>10. Änderungen dieser Datenschutzerklärung</h3>
+          <h3>13. Technische und organisatorische Maßnahmen (TOM)</h3>
+          <p>
+            Wir treffen nach Maßgabe der gesetzlichen Vorgaben unter Berücksichtigung des Stands der Technik
+            geeignete technische und organisatorische Maßnahmen, um ein dem Risiko angemessenes Schutzniveau
+            zu gewährleisten (Art. 32 DSGVO). Zu den Maßnahmen gehören insbesondere:
+          </p>
+          <ul>
+            <li>TLS/HTTPS-Verschlüsselung aller Datenübertragungen</li>
+            <li>Verschlüsselung ruhender Daten auf Datenbankebene</li>
+            <li>Rollenbasierte Zugriffskontrolle mit Least-Privilege-Prinzip</li>
+            <li>Regelmäßige, verschlüsselte Backups mit dokumentierten Aufbewahrungsfristen</li>
+            <li>Protokollierung sicherheitsrelevanter Ereignisse</li>
+            <li>Privacy-by-Design: Datenminimierung, keine IP-Speicherung im Analytics</li>
+            <li>Automatische Sicherheitsupdates der Hosting-Plattform</li>
+          </ul>
+          <p>
+            Detaillierte technische Nachweise zu den eingesetzten Sicherheitsmaßnahmen werden intern im
+            Admin-Bereich dokumentiert und sind nicht öffentlich zugänglich.
+          </p>
+
+          <h3>14. SSL-/TLS-Verschlüsselung</h3>
+          <p>
+            Diese Website nutzt aus Sicherheitsgründen und zum Schutz der Übertragung vertraulicher Inhalte
+            eine SSL-/TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen Sie an „https://" in der
+            Adresszeile Ihres Browsers und dem Schloss-Symbol.
+          </p>
+
+          <h3>15. Änderungen dieser Datenschutzerklärung</h3>
           <p>
             Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen
-            rechtlichen Anforderungen entspricht oder um Änderungen unserer Leistungen in der Datenschutzerklärung
-            umzusetzen. Für Ihren erneuten Besuch gilt dann die neue Datenschutzerklärung.
+            rechtlichen Anforderungen entspricht. Für Ihren erneuten Besuch gilt dann die neue Datenschutzerklärung.
           </p>
 
-          <h3>11. SSL-/TLS-Verschlüsselung</h3>
-          <p>
-            Diese Website nutzt aus Sicherheitsgründen und zum Schutz der Übertragung vertraulicher Inhalte,
-            wie zum Beispiel Anfragen, die Sie an uns als Seitenbetreiber senden, eine SSL-/TLS-Verschlüsselung.
-            Eine verschlüsselte Verbindung erkennen Sie daran, dass die Adresszeile des Browsers von „http://" auf
-            „https://" wechselt und an dem Schloss-Symbol in Ihrer Browserzeile.
-          </p>
+          <div className="mt-8 p-4 bg-muted/50 rounded-xl text-xs text-muted-foreground">
+            <p>
+              <strong>Rechtlicher Hinweis:</strong> Diese Datenschutzerklärung wurde mit größter Sorgfalt erstellt.
+              Sie stellt keine Rechtsberatung dar. Die konkrete Wirksamkeit der Maßnahmen hängt von der technischen
+              Umsetzung, der Replit-DPA und dem konkreten Datenfluss ab. Bei Unsicherheit empfehlen wir die Prüfung
+              durch einen in Deutschland zugelassenen Rechtsanwalt.
+            </p>
+          </div>
         </div>
       </main>
     </div>
