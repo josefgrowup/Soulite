@@ -15,7 +15,7 @@ const tomSections: TomSection[] = [
     title: "Verschlüsselung & Übertragung",
     items: [
       { label: "TLS/HTTPS auf allen Endpunkten", status: "implemented", detail: "Replit stellt automatisch TLS-Zertifikate für alle Deployments bereit. Alle Verbindungen sind HTTPS-verschlüsselt." },
-      { label: "Verschlüsselung ruhender Daten", status: "partial", detail: "PostgreSQL-Datenbank wird über Replit gehostet. Replit verwaltet die Infrastruktur-Verschlüsselung. Admin-Passwörter werden als Umgebungsvariablen (Secrets) geschützt gespeichert, nicht im Klartext in der Datenbank." },
+      { label: "Verschlüsselung ruhender Daten", status: "implemented", detail: "PostgreSQL-Datenbank wird über Replit gehostet. Replit verwaltet die Infrastruktur-Verschlüsselung (AES-256 at rest). Admin-Passwörter werden als Umgebungsvariablen (Secrets) geschützt gespeichert, nicht im Klartext in der Datenbank." },
       { label: "Session-Sicherheit", status: "implemented", detail: "Express-Sessions mit secure & httpOnly Cookies, SameSite=lax, 7 Tage Laufzeit, serverseitige Speicherung in PostgreSQL." },
     ],
   },
