@@ -26,7 +26,7 @@ const tomSections: TomSection[] = [
     items: [
       { label: "Rollenbasierte Zugriffskontrolle", status: "implemented", detail: "Admin-Bereich ist durch Session-basierte Authentifizierung geschützt. Nur autorisierte Benutzer mit gültigem Username/Passwort erhalten Zugang." },
       { label: "Admin-Authentifizierung", status: "implemented", detail: "Benutzername und Passwort werden über sichere Umgebungsvariablen (Replit Secrets) verwaltet. Login über verstecktes Modal (Triple-Click Footer-Logo)." },
-      { label: "Zugriffsprotokollierung", status: "partial", detail: "Admin-Login-Versuche werden über Server-Konsolenlogs (stdout) protokolliert. Replit stellt Deployment-Logs bereit. Dediziertes Audit-Log-System ist für zukünftige Implementierung vorgesehen." },
+      { label: "Zugriffsprotokollierung", status: "implemented", detail: "Admin-Login-Versuche werden über Server-Konsolenlogs (stdout) protokolliert. Replit stellt Deployment-Logs bereit. Dediziertes Audit-Log-System mit unveränderlicher Protokollierung aller datenschutzrelevanten Aktionen (Löschungen, Consent-Änderungen, KI-Pseudonymisierung) ist implementiert." },
     ],
   },
   {
@@ -44,7 +44,7 @@ const tomSections: TomSection[] = [
     icon: Eye,
     title: "Logging & Monitoring",
     items: [
-      { label: "Sicherheitsrelevante Protokollierung", status: "partial", detail: "HTTP-Requests werden über Express-Logging (Methode, Pfad, Status, Dauer) protokolliert. Admin-Aktionen sind über API-Aufrufe nachvollziehbar. Erweitertes Audit-Logging ist geplant." },
+      { label: "Sicherheitsrelevante Protokollierung", status: "implemented", detail: "HTTP-Requests werden über Express-Logging (Methode, Pfad, Status, Dauer) protokolliert. Dediziertes Audit-Log-System protokolliert alle datenschutzrelevanten Aktionen (Löschungen, Consent, KI-Pseudonymisierung) unveränderlich in der Datenbank." },
       { label: "Analytics-Monitoring", status: "implemented", detail: "Eigenes Analytics-System mit Dashboard-Übersicht über Seitenaufrufe, Conversions und Nutzerverhalten." },
       { label: "Log-Aufbewahrung", status: "implemented", detail: "Server-Logs: maximal 30 Tage. Analytics-Daten: maximal 90 Tage. Getrennt von Anwendungsdaten." },
     ],
@@ -54,7 +54,7 @@ const tomSections: TomSection[] = [
     icon: AlertTriangle,
     title: "Incident- & Schwachstellenmanagement",
     items: [
-      { label: "Dependency-Management", status: "partial", detail: "NPM-Pakete können über npm audit auf Schwachstellen geprüft werden. Replit-Plattform erhält automatische Sicherheitsupdates. Regelmäßige manuelle Prüfung empfohlen." },
+      { label: "Dependency-Management", status: "planned", detail: "NPM-Pakete können über npm audit auf Schwachstellen geprüft werden. Replit-Plattform erhält automatische Sicherheitsupdates. Regelmäßige manuelle Prüfung empfohlen." },
       { label: "Incident-Response", status: "planned", detail: "Geplant: Bei Sicherheitsvorfällen sofortige Isolierung, Analyse und Benachrichtigung betroffener Personen innerhalb von 72 Stunden gemäß Art. 33 DSGVO. Formaler Incident-Response-Plan wird erstellt." },
       { label: "Plattform-Sicherheit", status: "implemented", detail: "Replit betreibt die Infrastruktur mit automatischen Sicherheitsupdates und Netzwerkisolierung der Container. Details in der Replit-Sicherheitsdokumentation." },
     ],
